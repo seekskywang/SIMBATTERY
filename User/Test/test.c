@@ -528,7 +528,7 @@ void Test_Process(void)
 	while(GetSystemStatus()==SYS_STATUS_TEST)
 	{
 		Colour.Fword=LCD_COLOR_WHITE;
-        Colour.black=LCD_COLOR_TEST_BACK;
+		Colour.black=LCD_COLOR_TEST_BACK;
 		if(bootdelay > 0)
 		{
 			bootdelay --;
