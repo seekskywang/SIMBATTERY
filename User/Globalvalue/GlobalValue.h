@@ -501,6 +501,7 @@ typedef struct
 	uint8_t JK5506;
 	uint8_t Iraly;
 	uint8_t Version;
+	uint8_t Sense;//Ô¶¶Ë²âÁ¿¿ª¹Ø
 }SaveSet;
 
 extern SaveSet SaveSIM;

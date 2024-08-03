@@ -824,7 +824,7 @@ const uint8_t Sys_Setitem[][10+1]=
 	{"日期     "},
 //	{"密码     "},
 	{"波特率   "},
-	{"偏置源   "},
+	{"远端测量 "},
 	{"总线方式 "},
 	{"GPIB地址 "},
 	{"只讲     "},
@@ -841,7 +841,7 @@ const uint8_t Sys_Setitem_E[][10+1]=
 	{"MENU DISP:"},
 	{"DATA     :"},
 	{"BAUD RATE:"},
-	{"BIAS SRC :"},
+	{"SENSE    :"},
 	{"BUS MODE :"},
 	{"GPIBADDR :"},
 	{"TALK ONLY:"},
@@ -4256,19 +4256,20 @@ void Disp_Sys_value(Button_Page_Typedef* Button_Page)
 	if(SaveSIM.JK5506==1)
 	{
 		if(SaveSIM.jkflag==0)
-			WriteString_16(LIST1+95, FIRSTLINE+2, "5506B(1.6)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "5506B(1.7)",  0);//
 		else
-			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506B(1.6)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506B(1.7)",  0);//
 	}else if(SaveSIM.JK5506==0){
 		if(SaveSIM.jkflag==0)
-			WriteString_16(LIST1+95, FIRSTLINE+2, "5506(1.6)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "5506(1.7)",  0);//
 		else
-			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506(1.6)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506(1.7)",  0);//
 	}
 //1.3增加30V6A和40V5A版本；电压增加2段线性校准；电压显示改为跳动误差不超过0.02%时显示设置值
 //1.4修正控制电压21V开始四个高档没有控制的bug
 //1.5电压误差修正改到千分之一
 //1.6修正电压数据跳动问题
+//1.7增加远端测量开关
 //合格讯响
 	Black_Select=(Button_Page->index==2)?1:0;
 	if(Black_Select)
@@ -4477,7 +4478,7 @@ void Disp_Sys_value(Button_Page_Typedef* Button_Page)
 	}
 		
 	LCD_DrawRect( LIST2+94, FIRSTLINE+SPACE1*1,SELECT_2END , FIRSTLINE+SPACE1*2-4 , Colour.black ) ;//SPACE1
-	WriteString_16(LIST2+95, FIRSTLINE+SPACE1*1+2, Sys_Bais_Value[2],  1);	
+	WriteString_16(LIST2+95, FIRSTLINE+SPACE1*1+2, Switch_Value[SaveSIM.Sense],  1);	
 	
 	//总线方式
 	
@@ -4732,9 +4733,9 @@ void Disp_Sys_value(Button_Page_Typedef* Button_Page)
 			for(i=0;i<2;i++)
 			{
 				if(i==0)
-					WriteString_16(BUTTOM_X_VALUE+i*BUTTOM_MID_VALUE+19, BUTTOM_Y_VALUE, Sys_Bais_Value[i],  0);
-				else 
-					WriteString_16(BUTTOM_X_VALUE+i*BUTTOM_MID_VALUE+4, BUTTOM_Y_VALUE, Sys_Bais_Value[i],  0);
+					WriteString_16(BUTTOM_X_VALUE+19, BUTTOM_Y_VALUE, User_Comp[i],  0);
+				else
+					WriteString_16(BUTTOM_X_VALUE+i*BUTTOM_MID_VALUE+24, BUTTOM_Y_VALUE, User_Comp[i],  0);
 			}
 			break;
 		case 11:
@@ -7349,8 +7350,8 @@ void Send_Request(u8 x,u8 req)
 		}break;
 		case 10:
 		{
-			sprintf(buf,"+%07.3f,%07.3f,%07.3f,%03d,%03d,%01d",SaveSIM.Voltage.Num/1000.0,SaveSIM.ChargePC.Num/1000.0,SaveSIM.LoadPC.Num/1000.0
-			,SaveSIM.ChargePT.Num,SaveSIM.LoadPT.Num,SaveSIM.Iraly);
+			sprintf(buf,"+%07.3f,%07.3f,%07.3f,%03d,%03d,%01d,%01d",SaveSIM.Voltage.Num/1000.0,SaveSIM.ChargePC.Num/1000.0,SaveSIM.LoadPC.Num/1000.0
+			,SaveSIM.ChargePT.Num,SaveSIM.LoadPT.Num,SaveSIM.Iraly,SaveSIM.Sense);
 			strcat(USART_RX_BUF,buf);
 			len+=strlen(buf)-1;
 			sendflag = 2;

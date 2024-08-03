@@ -2669,8 +2669,10 @@ void Use_SysSetProcess(void)
 						Button_Page.index++;
 					else if(Button_Page.index==15)
 						Button_Page.index++;
-					else
+						else if(Button_Page.index==10)
 						Button_Page.index = 14;
+					else
+						Button_Page.index = 10;
 				}
 				else if(Button_Page.page==1)
 				{
@@ -2699,6 +2701,8 @@ void Use_SysSetProcess(void)
 					else if(Button_Page.index==15)
 						Button_Page.index--;
 					else if(Button_Page.index==14)
+						Button_Page.index=10;
+					else if(Button_Page.index==10)
 						Button_Page.index=8;
 				}
 				else if(Button_Page.page==1)
@@ -2815,7 +2819,8 @@ void Use_SysSetProcess(void)
 								Saveeeprom.Sys_set.buard--;
 							break;
 						case 10:
-							SaveData.Sys_Setup.Bias=0;
+							SaveSIM.Sense=0;
+							Send_Request(10,1);
 							break;
 						case 11:
 							SaveData.Sys_Setup.Bus_Mode=0;
@@ -2976,7 +2981,8 @@ void Use_SysSetProcess(void)
 								Saveeeprom.Sys_set.buard++;
 							break;
 						case 10:
-							SaveData.Sys_Setup.Bias=1;
+							SaveSIM.Sense=1;
+							Send_Request(10,1);
 							break;
 						case 11:
 							SaveData.Sys_Setup.Bus_Mode=1;
