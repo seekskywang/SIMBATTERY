@@ -1173,8 +1173,18 @@ static uint8_t MODS_WriteRegValue(uint16_t reg_addr, uint16_t reg_value)
 		case WRITE_REG_P04://输出功率
 			break;
 		case WRITE_REG_P05://设定单位
-			graphunit = Irange = (reg_value == 1)?0:1;
-			Send_Request(4,Irange);
+			if(reg_value == 2)
+			{
+				SaveSIM.Iraly = 2;
+			}else{
+				if(reg_value == 0)
+				{
+					SaveSIM.Iraly = 1;
+				}else if(reg_value == 1){
+					SaveSIM.Iraly = 0;
+				}
+			}
+			Send_Request(10,1);
 			break;
 		case WRITE_REG_P06:
 			mainswitch = reg_value;
