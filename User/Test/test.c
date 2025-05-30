@@ -2779,6 +2779,7 @@ void Use_SysSetProcess(void)
 //							break;
 						case 5:
 							SaveSIM.Iraly = 0;
+							Send_Request(10,1);
 							break;
 						case 6:
 							if(RTC_TIME_DISP.YEAR<1)
@@ -2941,6 +2942,7 @@ void Use_SysSetProcess(void)
 //							break;
 						case 5:
 							SaveSIM.Iraly = 1;
+							Send_Request(10,1);
 							break;
 						case 6:
 							if(RTC_TIME_DISP.YEAR>RTC_YEAR_MAX)
@@ -3097,6 +3099,7 @@ void Use_SysSetProcess(void)
 					{
 						case 5:
 							SaveSIM.Iraly = 2;
+							Send_Request(10,1);
 							break;
 						case 11:
 							SaveData.Sys_Setup.Bus_Mode=2;

@@ -27,14 +27,12 @@ Project File Date:  08/04/2023
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 4 (build 422)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'Open1788'
-compiling timer.c...
-..\User\test/Test.h(74): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
-  void EncodeScan();
-..\User\timer.c(32): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
-  extern void EncodeScan();
-..\User\timer.c: 2 warnings, 0 errors
-compiling logo.c...
-compiling EX_SDRAM.c...
+compiling GlobalValue.c...
+compiling key.c...
+compiling TouchPanel.c...
+..\User\TouchPanel\TouchPanel.c(373): warning:  #223-D: function "LCD_SetPoint" declared implicitly
+    LCD_SetPoint(Xpos,Ypos,Blue);     /* Center point */
+..\User\TouchPanel\TouchPanel.c: 1 warning, 0 errors
 compiling main.c...
 ..\User\test/Test.h(74): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
   void EncodeScan();
@@ -49,6 +47,12 @@ compiling main.c...
 ..\User\main.c(118): warning:  #177-D: variable "buff"  was declared but never referenced
   	char buff[10];
 ..\User\main.c: 6 warnings, 0 errors
+compiling timer.c...
+..\User\test/Test.h(74): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
+  void EncodeScan();
+..\User\timer.c(32): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
+  extern void EncodeScan();
+..\User\timer.c: 2 warnings, 0 errors
 compiling lpc177x_8x_lcd.c...
 ..\User\hzk.h(1100): warning:  #375-D: declaration requires a typedef name
   };
@@ -61,11 +65,40 @@ compiling lpc177x_8x_lcd.c...
 ..\User\LCD\lpc177x_8x_lcd.c(816): warning:  #177-D: variable "usIndex"  was declared but never referenced
   	uint16_t usIndex=0;
 ..\User\LCD\lpc177x_8x_lcd.c: 5 warnings, 0 errors
-compiling GlobalValue.c...
-compiling TouchPanel.c...
-..\User\TouchPanel\TouchPanel.c(373): warning:  #223-D: function "LCD_SetPoint" declared implicitly
-    LCD_SetPoint(Xpos,Ypos,Blue);     /* Center point */
-..\User\TouchPanel\TouchPanel.c: 1 warning, 0 errors
+compiling rtc.c...
+compiling dma.c...
+..\User\DMA\dma.c(75): warning:  #223-D: function "RecHandle" declared implicitly
+  									RecHandle();
+..\User\DMA\dma.c(17): warning:  #177-D: variable "j"  was declared but never referenced
+          uint8_t i,ch,j;
+..\User\DMA\dma.c: 2 warnings, 0 errors
+compiling usbhost_lpc17xx.c...
+compiling debug_frmwrk.c...
+..\Libraries\Drivers\source\debug_frmwrk.c(493): warning:  #223-D: function "vsprintf" declared implicitly
+      vsprintf((char *)buffer, (char const *)format, vArgs);
+..\Libraries\Drivers\source\debug_frmwrk.c(491): warning:  #177-D: variable "tmp"  was declared but never referenced
+              char	*tmp;
+..\Libraries\Drivers\source\debug_frmwrk.c(617): warning:  #550-D: variable "Status"  was set but never used
+  	 uint8_t Status,Res;
+..\Libraries\Drivers\source\debug_frmwrk.c(714): warning:  #177-D: variable "buf"  was declared but never referenced
+  	uint8_t buf[S_TX_BUF_SIZE];
+..\Libraries\Drivers\source\debug_frmwrk.c(833): warning:  #223-D: function "memcpy" declared implicitly
+  	memcpy(buf, _pBuf, _ucLen);
+..\Libraries\Drivers\source\debug_frmwrk.c(882): warning:  #177-D: variable "data"  was declared but never referenced
+  	uint32_t data;
+..\Libraries\Drivers\source\debug_frmwrk.c(973): warning:  #177-D: variable "dat"  was declared but never referenced
+      uint8_t Status,dat;
+..\Libraries\Drivers\source\debug_frmwrk.c(1142): warning:  #223-D: function "Send_Request" declared implicitly
+  			Send_Request(10,1);
+..\Libraries\Drivers\source\debug_frmwrk.c(1146): warning:  #223-D: function "Disp_Test_value" declared implicitly
+  				Disp_Test_value(&Button_Page);
+..\Libraries\Drivers\source\debug_frmwrk.c(1156): warning:  #223-D: function "Disp_Test_value" declared implicitly
+  				Disp_Test_value(&Button_Page);
+..\Libraries\Drivers\source\debug_frmwrk.c(1169): warning:  #223-D: function "Disp_Test_value" declared implicitly
+  				Disp_Test_value(&Button_Page);
+..\Libraries\Drivers\source\debug_frmwrk.c(689): warning:  #177-D: function "MODS_SendAckOk"  was declared but never referenced
+  static void MODS_SendAckOk(void)
+..\Libraries\Drivers\source\debug_frmwrk.c: 12 warnings, 0 errors
 compiling test.c...
 ..\User\Test\test.h(74): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
   void EncodeScan();
@@ -125,76 +158,71 @@ compiling test.c...
   	Send_Ord_Typedef Uart;
 ..\User\Test\test.c(2647): warning:  #177-D: variable "Set_Time"  was declared but never referenced
       RTC_TIME_Type Set_Time;
-..\User\Test\test.c(3657): warning:  #177-D: variable "set_num"  was declared but never referenced
+..\User\Test\test.c(3660): warning:  #177-D: variable "set_num"  was declared but never referenced
       uint8_t set_num;
-..\User\Test\test.c(3658): warning:  #177-D: variable "num_flag"  was declared but never referenced
+..\User\Test\test.c(3661): warning:  #177-D: variable "num_flag"  was declared but never referenced
       uint8_t num_flag=0;
-..\User\Test\test.c(3659): warning:  #177-D: variable "debugbuff"  was declared but never referenced
+..\User\Test\test.c(3662): warning:  #177-D: variable "debugbuff"  was declared but never referenced
       uint8_t debugbuff[20];
-..\User\Test\test.c(3660): warning:  #177-D: variable "setupflag"  was declared but never referenced
+..\User\Test\test.c(3663): warning:  #177-D: variable "setupflag"  was declared but never referenced
       uint8_t setupflag=0,sendnum;
-..\User\Test\test.c(3660): warning:  #177-D: variable "sendnum"  was declared but never referenced
+..\User\Test\test.c(3663): warning:  #177-D: variable "sendnum"  was declared but never referenced
       uint8_t setupflag=0,sendnum;
-..\User\Test\test.c(4172): warning:  #223-D: function "SetErr_ACK" declared implicitly
+..\User\Test\test.c(4175): warning:  #223-D: function "SetErr_ACK" declared implicitly
   		return SetErr_ACK(buf,addr ,CMD_ERR); 
-..\User\Test\test.c(4178): warning:  #940-D: missing return statement at end of non-void function "Uart_Process" 
+..\User\Test\test.c(4181): warning:  #940-D: missing return statement at end of non-void function "Uart_Process" 
   }
-..\User\Test\test.c(4138): warning:  #177-D: variable "temp1"  was declared but never referenced
+..\User\Test\test.c(4141): warning:  #177-D: variable "temp1"  was declared but never referenced
       uint32_t temp1;
-..\User\Test\test.c(4139): warning:  #550-D: variable "Gmode_Vale"  was set but never used
+..\User\Test\test.c(4142): warning:  #550-D: variable "Gmode_Vale"  was set but never used
       uint8_t Gmode_Vale;
-..\User\Test\test.c(4140): warning:  #177-D: variable "i"  was declared but never referenced
+..\User\Test\test.c(4143): warning:  #177-D: variable "i"  was declared but never referenced
   	uint8_t i,j;
-..\User\Test\test.c(4140): warning:  #177-D: variable "j"  was declared but never referenced
+..\User\Test\test.c(4143): warning:  #177-D: variable "j"  was declared but never referenced
   	uint8_t i,j;
-..\User\Test\test.c(4143): warning:  #177-D: variable "str"  was declared but never referenced
+..\User\Test\test.c(4146): warning:  #177-D: variable "str"  was declared but never referenced
   	char str[30]={0};
-..\User\Test\test.c(4144): warning:  #177-D: variable "cmd_flag"  was declared but never referenced
+..\User\Test\test.c(4147): warning:  #177-D: variable "cmd_flag"  was declared but never referenced
   	int cmd_flag=255;
-..\User\Test\test.c(4145): warning:  #177-D: variable "templen"  was declared but never referenced
+..\User\Test\test.c(4148): warning:  #177-D: variable "templen"  was declared but never referenced
   	uint8_t templen =0;
-..\User\Test\test.c(4146): warning:  #177-D: variable "tmpFg"  was declared but never referenced
+..\User\Test\test.c(4149): warning:  #177-D: variable "tmpFg"  was declared but never referenced
   	uint8_t tmpFg;
-..\User\Test\test.c(4147): warning:  #550-D: variable "LM_S_Vale"  was set but never used
+..\User\Test\test.c(4150): warning:  #550-D: variable "LM_S_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\Test\test.c(4147): warning:  #550-D: variable "LOW_I_Vale"  was set but never used
+..\User\Test\test.c(4150): warning:  #550-D: variable "LOW_I_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\Test\test.c(4147): warning:  #550-D: variable "H_L_Vale"  was set but never used
+..\User\Test\test.c(4150): warning:  #550-D: variable "H_L_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\Test\test.c(4147): warning:  #550-D: variable "SWITCH_Vale"  was set but never used
+..\User\Test\test.c(4150): warning:  #550-D: variable "SWITCH_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\Test\test.c(4148): warning:  #550-D: variable "I_ADC_Vale"  was set but never used
+..\User\Test\test.c(4151): warning:  #550-D: variable "I_ADC_Vale"  was set but never used
   	uint16_t I_ADC_Vale,V_ADC_Vale;
-..\User\Test\test.c(4148): warning:  #550-D: variable "V_ADC_Vale"  was set but never used
+..\User\Test\test.c(4151): warning:  #550-D: variable "V_ADC_Vale"  was set but never used
   	uint16_t I_ADC_Vale,V_ADC_Vale;
-..\User\Test\test.c(4149): warning:  #550-D: variable "V_CS_Vale"  was set but never used
+..\User\Test\test.c(4152): warning:  #550-D: variable "V_CS_Vale"  was set but never used
   	int32_t V_CS_Vale,I_CS_Vale;
-..\User\Test\test.c(4149): warning:  #550-D: variable "I_CS_Vale"  was set but never used
+..\User\Test\test.c(4152): warning:  #550-D: variable "I_CS_Vale"  was set but never used
   	int32_t V_CS_Vale,I_CS_Vale;
-..\User\Test\test.c(4150): warning:  #550-D: variable "Lvl_Vale"  was set but never used
+..\User\Test\test.c(4153): warning:  #550-D: variable "Lvl_Vale"  was set but never used
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\Test\test.c(4150): warning:  #177-D: variable "fadcx"  was declared but never referenced
+..\User\Test\test.c(4153): warning:  #177-D: variable "fadcx"  was declared but never referenced
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\Test\test.c(4150): warning:  #177-D: variable "fsingal"  was declared but never referenced
+..\User\Test\test.c(4153): warning:  #177-D: variable "fsingal"  was declared but never referenced
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\Test\test.c(4150): warning:  #177-D: variable "fVale"  was declared but never referenced
+..\User\Test\test.c(4153): warning:  #177-D: variable "fVale"  was declared but never referenced
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\Test\test.c(4153): warning:  #177-D: variable "pntlen"  was declared but never referenced
+..\User\Test\test.c(4156): warning:  #177-D: variable "pntlen"  was declared but never referenced
   	uint8_t pntlen = 0;
-..\User\Test\test.c(5712): warning:  #550-D: variable "j"  was set but never used
+..\User\Test\test.c(5715): warning:  #550-D: variable "j"  was set but never used
   	uint8_t i,j,k=0;
-..\User\Test\test.c(5712): warning:  #177-D: variable "k"  was declared but never referenced
+..\User\Test\test.c(5715): warning:  #177-D: variable "k"  was declared but never referenced
   	uint8_t i,j,k=0;
-..\User\Test\test.c(5897): warning:  #550-D: variable "bytes_written"  was set but never used
+..\User\Test\test.c(5900): warning:  #550-D: variable "bytes_written"  was set but never used
       uint32_t  bytes_written;
-..\User\Test\test.c(6417): warning:  #550-D: variable "password_flag"  was set but never used
+..\User\Test\test.c(6420): warning:  #550-D: variable "password_flag"  was set but never used
       char password_flag=0;
 ..\User\Test\test.c: 61 warnings, 0 errors
-compiling rtc.c...
-compiling key.c...
-compiling lpc177x_8x_rtc.c...
-compiling system_LPC177x_8x.c...
-compiling core_cm3.c...
 compiling use_disp.c...
 ..\User\test/Test.h(74): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
   void EncodeScan();
@@ -257,185 +285,11 @@ compiling use_disp.c...
 ..\User\UseDisp\use_disp.c(2553): warning:  #177-D: function "Dis_Dot"  was declared but never referenced
   static  void  Dis_Dot(void)
 ..\User\UseDisp\use_disp.c: 30 warnings, 0 errors
-compiling dma.c...
-..\User\DMA\dma.c(75): warning:  #223-D: function "RecHandle" declared implicitly
-  									RecHandle();
-..\User\DMA\dma.c(17): warning:  #177-D: variable "j"  was declared but never referenced
-          uint8_t i,ch,j;
-..\User\DMA\dma.c: 2 warnings, 0 errors
-compiling lpc177x_8x_systick.c...
-compiling lpc177x_8x_clkpwr.c...
-compiling lpc177x_8x_gpio.c...
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(346): warning:  #188-D: enumerated type mixed with another type
-  		return (((
-PC_GPIOINT->IO0IntStatR)>>pinNum)& 0x1);
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(348): warning:  #188-D: enumerated type mixed with another type
-  		return (((
-PC_GPIOINT->IO2IntStatR)>>pinNum)& 0x1);
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(350): warning:  #188-D: enumerated type mixed with another type
-  		return (((
-PC_GPIOINT->IO0IntStatF)>>pinNum)& 0x1);
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(352): warning:  #188-D: enumerated type mixed with another type
-  		return (((
-PC_GPIOINT->IO2IntStatF)>>pinNum)& 0x1);
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(706): warning:  #186-D: pointless comparison of unsigned integer with zero
-  			if ((byteNum >= 0) && (byteNum <= 3))
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(714): warning:  #186-D: pointless comparison of unsigned integer with zero
-  			if ((byteNum >= 0) && (byteNum <= 3))
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(750): warning:  #186-D: pointless comparison of unsigned integer with zero
-  			if ((byteNum >= 0) && (byteNum <= 3))
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(757): warning:  #186-D: pointless comparison of unsigned integer with zero
-  			if ((byteNum >= 0) && (byteNum <= 3))
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(785): warning:  #186-D: pointless comparison of unsigned integer with zero
-  		if ((byteNum >= 0) && (byteNum <= 3))
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(813): warning:  #186-D: pointless comparison of unsigned integer with zero
-  		if ((byteNum >= 0) && (byteNum <= 3))
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c(836): warning:  #186-D: pointless comparison of unsigned integer with zero
-  		if ((byteNum >= 0) && (byteNum <= 3))
-..\Libraries\Drivers\source\lpc177x_8x_gpio.c: 11 warnings, 0 errors
-compiling lpc177x_8x_ssp.c...
-compiling lpc177x_8x_uart.c...
-compiling lpc177x_8x_pinsel.c...
-compiling lpc177x_8x_eeprom.c...
-..\Libraries\Drivers\source\lpc177x_8x_eeprom.c(109): warning:  #1441-D: nonstandard cast on lvalue
-  			
-PC_EEPROM -> WDATA = *(((uint8_t *)data)++);
-..\Libraries\Drivers\source\lpc177x_8x_eeprom.c(119): warning:  #1441-D: nonstandard cast on lvalue
-  			
-PC_EEPROM -> WDATA = *(((uint16_t *)data)++);
-..\Libraries\Drivers\source\lpc177x_8x_eeprom.c(129): warning:  #1441-D: nonstandard cast on lvalue
-  			
-PC_EEPROM -> WDATA = *(((uint32_t *)data)++);
-..\Libraries\Drivers\source\lpc177x_8x_eeprom.c(198): warning:  #1441-D: nonstandard cast on lvalue
-  			 *(((uint8_t *)data)++) = (uint8_t)(LPC_EEPROM -> RDATA);
-..\Libraries\Drivers\source\lpc177x_8x_eeprom.c(208): warning:  #1441-D: nonstandard cast on lvalue
-  			 *(((uint16_t *)data)++) = (uint16_t)(LPC_EEPROM -> RDATA);
-..\Libraries\Drivers\source\lpc177x_8x_eeprom.c(217): warning:  #1441-D: nonstandard cast on lvalue
-  			 *(((uint32_t *)data)++) = (uint32_t)(LPC_EEPROM ->RDATA);
-..\Libraries\Drivers\source\lpc177x_8x_eeprom.c: 6 warnings, 0 errors
-compiling debug_frmwrk.c...
-..\Libraries\Drivers\source\debug_frmwrk.c(493): warning:  #223-D: function "vsprintf" declared implicitly
-      vsprintf((char *)buffer, (char const *)format, vArgs);
-..\Libraries\Drivers\source\debug_frmwrk.c(491): warning:  #177-D: variable "tmp"  was declared but never referenced
-              char	*tmp;
-..\Libraries\Drivers\source\debug_frmwrk.c(617): warning:  #550-D: variable "Status"  was set but never used
-  	 uint8_t Status,Res;
-..\Libraries\Drivers\source\debug_frmwrk.c(714): warning:  #177-D: variable "buf"  was declared but never referenced
-  	uint8_t buf[S_TX_BUF_SIZE];
-..\Libraries\Drivers\source\debug_frmwrk.c(833): warning:  #223-D: function "memcpy" declared implicitly
-  	memcpy(buf, _pBuf, _ucLen);
-..\Libraries\Drivers\source\debug_frmwrk.c(882): warning:  #177-D: variable "data"  was declared but never referenced
-  	uint32_t data;
-..\Libraries\Drivers\source\debug_frmwrk.c(973): warning:  #177-D: variable "dat"  was declared but never referenced
-      uint8_t Status,dat;
-..\Libraries\Drivers\source\debug_frmwrk.c(1142): warning:  #223-D: function "Send_Request" declared implicitly
-  			Send_Request(10,1);
-..\Libraries\Drivers\source\debug_frmwrk.c(1146): warning:  #223-D: function "Disp_Test_value" declared implicitly
-  				Disp_Test_value(&Button_Page);
-..\Libraries\Drivers\source\debug_frmwrk.c(1156): warning:  #223-D: function "Disp_Test_value" declared implicitly
-  				Disp_Test_value(&Button_Page);
-..\Libraries\Drivers\source\debug_frmwrk.c(1169): warning:  #223-D: function "Disp_Test_value" declared implicitly
-  				Disp_Test_value(&Button_Page);
-..\Libraries\Drivers\source\debug_frmwrk.c(689): warning:  #177-D: function "MODS_SendAckOk"  was declared but never referenced
-  static void MODS_SendAckOk(void)
-..\Libraries\Drivers\source\debug_frmwrk.c: 12 warnings, 0 errors
-compiling usbhost_fat.c...
-compiling usbhost_lpc17xx.c...
-compiling lpc177x_8x_gpdma.c...
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(83): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_MCI->FIFO),					// SD Card
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(84): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_SSP0->DR),					// SSP0 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(85): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_SSP0->DR),					// SSP0 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(86): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_SSP1->DR),					// SSP1 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(87): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_SSP1->DR),					// SSP1 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(88): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_SSP2->DR),					// SSP2 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(89): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_SSP2->DR),					// SSP2 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(90): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_ADC->GDR),					// ADC
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(91): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_DAC->CR),					// DAC
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(92): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART0->/*RBTHDLR.*/THR),	// UART0 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(93): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART0->/*RBTHDLR.*/RBR),	// UART0 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(94): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART1->/*RBTHDLR.*/THR),	// UART1 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(95): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART1->/*RBTHDLR.*/RBR),	// UART1 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(96): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART2->/*RBTHDLR.*/THR),	// UART2 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(97): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART2->/*RBTHDLR.*/RBR),	// UART2 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(98): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM0->MR0),					// MAT0.0
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(99): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM0->MR1),					// MAT0.1
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(100): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM1->MR0),					// MAT1.0
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(101): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM1->MR1),					// MAT1.1
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(102): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM2->MR0),					// MAT2.0
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(103): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM2->MR1),					// MAT2.1
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(104): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_I2S->TXFIFO), 				// I2S Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(105): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_I2S->RXFIFO), 				// I2S Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(108): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART3->/*RBTHDLR.*/THR),	// UART3 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(109): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART3->/*RBTHDLR.*/RBR),	// UART3 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(110): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART4->/*RBTHDLR.*/THR),	// UART4 Tx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(111): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_UART4->/*RBTHDLR.*/RBR),	// UART4 Rx
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(112): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM3->MR0),					// MAT3.0
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c(113): warning:  #1296-D: extended constant initialiser used
-  		((uint32_t)&
-PC_TIM3->MR1),					// MAT3.1
-..\Libraries\Drivers\source\lpc177x_8x_gpdma.c: 29 warnings, 0 errors
-compiling usbhost_ms.c...
 linking...
 Program Size: Code=73972 RO-data=36764 RW-data=780 ZI-data=19684  
 FromELF: creating hex file...
 After Build - User command #1: C:\Keil_v5\ARM\ARMCC\bin\fromelf.exe --bin  -o ..\update\update.bin Output\project.axf
-".\Output\project.axf" - 0 Error(s), 165 Warning(s).
+".\Output\project.axf" - 0 Error(s), 119 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -448,7 +302,7 @@ Package Vendor: Keil
   C:/Keil_v5/ARM/PACK/Keil/LPC1700_DFP/2.7.1/Device/Include
 
 <h2>Collection of Component Files used:</h2>
-Build Time Elapsed:  00:00:05
+Build Time Elapsed:  00:00:03
 </pre>
 </body>
 </html>
