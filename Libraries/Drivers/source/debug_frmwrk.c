@@ -28,6 +28,7 @@
 #include "stdarg.h"
 #include "Globalvalue/GlobalValue.h"
 #include "lpc177x_8x_gpdma.h"
+#include "use_disp.h"
 
 /* Debug framework */
 //const uint8_t READDATA[7]={0xAB,0x01,0x06,0x03,0x08,0xbf,'\0'};
@@ -1194,7 +1195,7 @@ static uint8_t MODS_WriteRegValue(uint16_t reg_addr, uint16_t reg_value)
 		default:
 			return 0;
     }
-
+	Savetoeeprom();
 	return 1;											/* ???? */
 }
 

@@ -11,3 +11,4 @@
 .\output\debug_frmwrk.o: ..\Libraries\Drivers\include\lpc177x_8x_pinsel.h
 .\output\debug_frmwrk.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 .\output\debug_frmwrk.o: ..\Libraries\Drivers\include\lpc177x_8x_gpdma.h
+.\output\debug_frmwrk.o: ..\User\UseDisp\use_disp.h
