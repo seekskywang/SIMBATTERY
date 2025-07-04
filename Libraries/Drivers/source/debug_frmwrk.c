@@ -1028,6 +1028,13 @@ static uint8_t MODS_ReadRegValue(uint16_t reg_addr, uint8_t *reg_value)
 		break;
 		case SLAVE_REG_P01:
 			value = (Test_Dispvalue.Imvalue.sign == 1)?Test_Dispvalue.Imvalue.Num:0;
+			if(SaveSIM.Iraly == 0)
+			{
+				if(Test_Dispvalue.Imvalue.Num > 10000)
+				{
+					value = 0xffff;
+				}
+			}
 //			if(Irange == 0)
 //			{
 //				if(graphunit == 1)
@@ -1048,6 +1055,13 @@ static uint8_t MODS_ReadRegValue(uint16_t reg_addr, uint8_t *reg_value)
 			break;
 		case SLAVE_REG_P03: //输出电流
 			value = (Test_Dispvalue.Imvalue.sign == 1)?Test_Dispvalue.Imvalue.Num:0;
+			if(SaveSIM.Iraly == 0)
+			{
+				if(Test_Dispvalue.Imvalue.Num > 10000)
+				{
+					value = 0xffff;
+				}
+			}
 //			if(Irange == 0)
 //			{
 //				if(graphunit == 1)
@@ -1062,7 +1076,14 @@ static uint8_t MODS_ReadRegValue(uint16_t reg_addr, uint8_t *reg_value)
 			break;
 		case SLAVE_REG_P05://输入电流
 			value = (Test_Dispvalue.Imvalue.sign == 0)?Test_Dispvalue.Imvalue.Num:0;
-//			if(Irange == 0)
+			if(SaveSIM.Iraly == 0)
+			{
+				if(Test_Dispvalue.Imvalue.Num > 10000)
+				{
+					value = 0xffff;
+				}
+			}
+//			if(Irange == 0 == 0)
 //			{
 //				if(graphunit == 1)
 //				{
@@ -1072,6 +1093,13 @@ static uint8_t MODS_ReadRegValue(uint16_t reg_addr, uint8_t *reg_value)
 			break;
 		case SLAVE_REG_P06:
 			value = (Test_Dispvalue.Imvalue.sign == 0)?Test_Dispvalue.Imvalue.Num:0;
+			if(SaveSIM.Iraly == 0)
+			{
+				if(Test_Dispvalue.Imvalue.Num > 10000)
+				{
+					value = 0xffff;
+				}
+			}
 //			if(Irange == 0)
 //			{
 //				if(graphunit == 1)
