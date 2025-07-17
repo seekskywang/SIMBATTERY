@@ -519,8 +519,8 @@ void Test_Process(void)
 	Main_Second.Second_falg=0;
 	Delay_Key();
 	Send_Request(10,1);//¿ª»úÉèÖÃ
-    GPIO_ClearInt(0, 1<<19);
-    NVIC_EnableIRQ(GPIO_IRQn);
+//    GPIO_ClearInt(0, 1<<19);
+//    NVIC_EnableIRQ(GPIO_IRQn);
 	encodertest1 = EncoderA;
 	spintest = 0;
 	coder_flag = 0;

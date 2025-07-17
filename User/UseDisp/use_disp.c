@@ -3159,6 +3159,7 @@ void Disp_Test_value(Button_Page_Typedef* Button_Page)
 		WriteString_16(30+120, 210, User_Comp[1],  1);
 		
 	}
+	Colour.Fword = White;
 //µçÑ¹ÉèÖÃ	
 	Black_Select=(Button_Page->index==1)?1:0;
 	if(Black_Select)
@@ -8131,4 +8132,5 @@ void Disp_switch(void)
 		Colour.Fword=LCD_COLOR_GREEN;
 	}
 	WriteString_16(BUTTOM_X_VALUE+4*BUTTOM_MID_VALUE+20, BUTTOM_Y_VALUE,User_Comp[mainswitch],  0);
+	Colour.Fword = White;
 }

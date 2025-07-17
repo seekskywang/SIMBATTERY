@@ -66,29 +66,29 @@ extern Matrix matrix ;
 extern Coordinate  display ;
 void GPIO_IRQHandler()
 {
-	uint32_t i;
-	if(GPIO_GetIntStatus(0, 19, 1))
-	{
-		 
-		for(i=0xffffff;i>0;i--)
-		;
-		if(softswitch)
-		{
-			softswitch=0;
-			SetSystemStatus(SYS_STATUS_TOOL);
-		
-		}else
-		{
-			softswitch=1;
-			
-			SetSystemStatus(SYS_STATUS_POWER);
-		
-		}
+		uint32_t i;
+//	if(GPIO_GetIntStatus(0, 19, 1))
+//	{
+//		 
+//		for(i=0xffffff;i>0;i--)
+//		;
+//		if(softswitch)
+//		{
+//			softswitch=0;
+//			SetSystemStatus(SYS_STATUS_TOOL);
+//		
+//		}else
+//		{
+//			softswitch=1;
+//			
+//			SetSystemStatus(SYS_STATUS_POWER);
+//		
+//		}
 		GPIO_ClearInt(0, 1<<19);
 		NVIC_DisableIRQ(GPIO_IRQn);
-	
-	}
-//	NVIC_ClearPendingIRQ(GPIO_IRQn);
+//	
+//	}
+	NVIC_ClearPendingIRQ(GPIO_IRQn);
 	
 
 }
@@ -120,9 +120,9 @@ int main(void)
 	NVIC_EnableIRQ(MCI_IRQn);
 	__enable_irq();//使能中断
 	SysTick_Config(cclk/1000 - 1); 
-	GPIO_IntCmd(0, 1<<19, 1);//p0_19 下降沿中断
-	NVIC_SetPriority(GPIO_IRQn, 1);
-	NVIC_EnableIRQ(GPIO_IRQn);
+//	GPIO_IntCmd(0, 1<<19, 1);//p0_19 下降沿中断
+//	NVIC_SetPriority(GPIO_IRQn, 1);
+//	NVIC_EnableIRQ(GPIO_IRQn);
 	HW_keyInt();
     GPIO_Plc_Configuration();
     debug_frmwrk_init();
@@ -254,9 +254,9 @@ int main(void)
                 
                 Use_SysSetProcess();
                 break;
-			case SYS_STATUS_TOOL://工具
-				Soft_Turnon();
-			break;
+//			case SYS_STATUS_TOOL://工具
+//				Soft_Turnon();
+//			break;
 			case SYS_STATUS_FACRDEBUG:	 //公司校正界面
 				Fac_DebugProcess();
 				break;
