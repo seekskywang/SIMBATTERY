@@ -14,6 +14,8 @@
 #include "rtc.h"
 #include "lpc177x_8x_rtc.h"
 
+uint32_t mssendcount;
+uint8_t mswatch;
 uint32_t datamonitor;
 extern u8 primcomp,scedcomp;
 float PRaw;
@@ -40,6 +42,9 @@ char CmdStr[CmdNumb][CmdLen] =
 	{"<0/CLEARI_"},        //15 电流清零校准     1个字符
 	{"<0/OVER_"}, 			//16 保护信号   1个字符
 	{"<0/TEMP_?"}, 			//17 查询温度   1个字符
+	{"<0/VIPARA_"}, 		//18 设置电压和限流   
+	{"<0/PTIME_"}, 			//19 设置保护时间   
+	{"<0/RSSET_"}, 			//20 设置量程和远端测量   
 };
 
 char RecStr[CmdNumb][CmdLen] =
@@ -4257,14 +4262,14 @@ void Disp_Sys_value(Button_Page_Typedef* Button_Page)
 	if(SaveSIM.JK5506==1)
 	{
 		if(SaveSIM.jkflag==0)
-			WriteString_16(LIST1+95, FIRSTLINE+2, "5506B(1.9)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "5506B(2.0)",  0);//
 		else
-			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506B(1.9)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506B(2.0)",  0);//
 	}else if(SaveSIM.JK5506==0){
 		if(SaveSIM.jkflag==0)
-			WriteString_16(LIST1+95, FIRSTLINE+2, "5506(1.9)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "5506(2.0)",  0);//
 		else
-			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506(1.9)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506(2.0)",  0);//
 	}
 //1.3增加30V6A和40V5A版本；电压增加2段线性校准；电压显示改为跳动误差不超过0.02%时显示设置值
 //1.4修正控制电压21V开始四个高档没有控制的bug
@@ -7330,8 +7335,11 @@ void Send_Request(u8 x,u8 req)
 		}break;
 		case 3:
 		{
+			mssendcount++;
+			mswatch = req;
 			sprintf(&USART_RX_BUF[len],"%1d",req);
-			sendflag = 1;
+//			sendflag = 1;
+//			Resendcount = 5;
 		}break;
 		case 4:
 		{
@@ -7357,7 +7365,8 @@ void Send_Request(u8 x,u8 req)
 			,SaveSIM.ChargePT.Num,SaveSIM.LoadPT.Num,SaveSIM.Iraly,SaveSIM.Sense);
 			strcat(USART_RX_BUF,buf);
 			len+=strlen(buf)-1;
-			sendflag = 2;
+//			sendflag = 2;
+//			Resendcount = 5;
 		}break;
 		case 11:
 		{
@@ -7400,6 +7409,30 @@ void Send_Request(u8 x,u8 req)
 		case 17:
 		{
 			len -= 1;
+		}break;
+		case 18:
+		{
+			sprintf(buf,"+%07.3f,%07.3f,%07.3f",SaveSIM.Voltage.Num/1000.0,SaveSIM.ChargePC.Num/1000.0,SaveSIM.LoadPC.Num/1000.0);
+			strcat(USART_RX_BUF,buf);
+			len+=strlen(buf)-1;
+//			sendflag = 2;
+//			Resendcount = 5;
+		}break;
+		case 19:
+		{
+			sprintf(buf,"%03d,%03d",SaveSIM.ChargePT.Num,SaveSIM.LoadPT.Num);
+			strcat(USART_RX_BUF,buf);
+			len+=strlen(buf)-1;
+//			sendflag = 2;
+//			Resendcount = 5;
+		}break;
+		case 20:
+		{
+			sprintf(buf,"%01d,%01d",SaveSIM.Iraly,SaveSIM.Sense);
+			strcat(USART_RX_BUF,buf);
+			len+=strlen(buf)-1;
+//			sendflag = 2;
+//			Resendcount = 5;
 		}break;
 	}
 	USART_RX_BUF[len+1] = 0x0d;
@@ -7665,7 +7698,7 @@ uint16_t SerialRemoteHandleL(uint8_t len,char* buf)
 					
 			    }
 				mainswitch=temp1;
-				sendflag = 0;
+//				sendflag = 0;
 //				Change_LM_Val(LM_S_Vale);
 				buf[currCharNum++] = ChrEndR;
 			break;
@@ -7776,7 +7809,7 @@ uint16_t SerialRemoteHandleL(uint8_t len,char* buf)
 //		        }
 //				break;
 			case 10:
-				sendflag = 0;
+//				sendflag = 0;
 				break;
 			case 15:
 				pntlen = 2;				

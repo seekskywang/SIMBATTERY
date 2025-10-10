@@ -27,7 +27,7 @@ u8 primcomp,scedcomp;
 uint32_t Tick_10ms=0;
 uint32_t OldTick;
 uint32_t sendcount;
-
+u8 Resendcount;
 
 const uint8_t Disp_Unit1[]={'p','n','u','m',' ','k','M'};
 const uint8_t Uart_Ordel[]={0x60,0x70,0x71,0x80,0x90,0xa0,0xb0,0xc0,0xe0};
@@ -93,17 +93,29 @@ uint8_t spinlock;
 //	};
 
 //命令重发
-void CMD_Resend(void)
+void CMD_Resend(u8 data)
 {
 	switch(sendflag)
 	{
 		case 1:
 		{
-			Send_Request(3,mainswitch);
+			Send_Request(3,data);
 		}break;
 		case 2:
 		{
 			Send_Request(10,1);
+		}break;
+		case 3:
+		{
+			Send_Request(18,1);
+		}break;
+		case 4:
+		{
+			Send_Request(19,1);
+		}break;
+		case 5:
+		{
+			Send_Request(20,1);
 		}break;
 		default:break;
 	}
@@ -602,6 +614,8 @@ void Test_Process(void)
 		}
 		if(spindelay == 0 && spinsave == 1)
 		{
+			sendflag = 2;
+			Resendcount = RESEND_TIMES;
 			Send_Request(10,1);
 			Savetoeeprom();
 			spinsave = 0;
@@ -653,7 +667,7 @@ void Test_Process(void)
 		//	printf("\r\n\r\n");//插入换行
 			USART_RX_STA=0;			  //清零 虚拟寄存器		  为一下次采集做准备
 		}else{
-			if(/*mainswitch == 1 && */timer0_counter>50 && Disp_Flag == 0 && busyflag == 0)//请求数据
+			if(/*mainswitch == 1 && */timer0_counter>50 && Disp_Flag == 0 && Resendcount == 0)//请求数据
 			{
 				sendcount ++;
 				Send_Request(6,0);
@@ -673,9 +687,15 @@ void Test_Process(void)
 		
 		if(timer1_counter > 10)
 		{
-			CMD_Resend();
+			if(Resendcount > 0)
+			{
+				CMD_Resend(mswatch1st);
+				Resendcount--;
+			}else{
+				sendflag = 0;
+			}			
 			timer1_counter = 0;
-		}
+		}			
 
 //		WriteString_16(462,186,"W",0);
 		Disp_Big_MainUnit(Test_Dispvalue.Unit[0],DISP_UnitMain[SaveData.Main_Func.Param.test]);//显示单位
@@ -711,6 +731,8 @@ void Test_Process(void)
 //								SetSystemStatus(SYS_STATUS_SETUPTEST);
 							SaveSIM.qvflag = 0 + 3*Button_Page.page;
 							SaveSIM.Voltage = SaveSIM.QuickV[SaveSIM.qvflag];
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 1:
@@ -723,7 +745,9 @@ void Test_Process(void)
 						}break;
 						case 4:
 							SaveSIM.qvflag = 0 + 3*Button_Page.page;
-							SaveSIM.Voltage = SaveSIM.QuickV[SaveSIM.qvflag];
+							SaveSIM.Voltage = SaveSIM.QuickV[SaveSIM.qvflag];					
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;					
 						default:
@@ -741,6 +765,8 @@ void Test_Process(void)
 //							SetSystemStatus(SYS_STATUS_SYSSET);
 							SaveSIM.qvflag = 1 + 3*Button_Page.page;
 							SaveSIM.Voltage = SaveSIM.QuickV[SaveSIM.qvflag];
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 						}break;
 						case 1:
@@ -755,6 +781,8 @@ void Test_Process(void)
 						case 4:
 							SaveSIM.qvflag = 1 + 3*Button_Page.page;
 							SaveSIM.Voltage = SaveSIM.QuickV[SaveSIM.qvflag];
+							sendflag = 2;
+			Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						default:
@@ -772,6 +800,8 @@ void Test_Process(void)
 						{
 							SaveSIM.qvflag = 2 + 3*Button_Page.page;
 							SaveSIM.Voltage = SaveSIM.QuickV[SaveSIM.qvflag];
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 						}
 						break;
@@ -788,6 +818,8 @@ void Test_Process(void)
 						case 4://MAX_R_RANGE
 							SaveSIM.qvflag = 2 + 3*Button_Page.page;
 							SaveSIM.Voltage = SaveSIM.QuickV[SaveSIM.qvflag];
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						default:
@@ -934,6 +966,8 @@ void Test_Process(void)
 							Coordinates.ypos=FIRSTLINE;
 							Coordinates.lenth=76;
 							SaveSIM.Voltage=Disp_Set_Num(&Coordinates);
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 2:
@@ -941,6 +975,8 @@ void Test_Process(void)
 							Coordinates.ypos=FIRSTLINE+SPACE1*1;
 							Coordinates.lenth=76;
 							SaveSIM.ChargePC=Disp_Set_C(&Coordinates);
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 3:
@@ -948,6 +984,8 @@ void Test_Process(void)
 							Coordinates.ypos=FIRSTLINE+SPACE1*2;
 							Coordinates.lenth=76;
 							SaveSIM.LoadPC=Disp_Set_C(&Coordinates);
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 5:
@@ -955,6 +993,8 @@ void Test_Process(void)
 							Coordinates.ypos=FIRSTLINE+SPACE1;
 							Coordinates.lenth=76;
 							SaveSIM.ChargePT = Disp_Set_T(&Coordinates);
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 6:
@@ -962,6 +1002,8 @@ void Test_Process(void)
 							Coordinates.ypos=FIRSTLINE+SPACE1*2;
 							Coordinates.lenth=76;
 							SaveSIM.LoadPT = Disp_Set_T(&Coordinates);
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						default:
@@ -2779,6 +2821,8 @@ void Use_SysSetProcess(void)
 //							break;
 						case 5:
 							SaveSIM.Iraly = 0;
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 6:
@@ -2942,6 +2986,8 @@ void Use_SysSetProcess(void)
 //							break;
 						case 5:
 							SaveSIM.Iraly = 1;
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 6:
@@ -2984,6 +3030,8 @@ void Use_SysSetProcess(void)
 							break;
 						case 10:
 							SaveSIM.Sense=1;
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 11:
@@ -3099,6 +3147,8 @@ void Use_SysSetProcess(void)
 					{
 						case 5:
 							SaveSIM.Iraly = 2;
+							sendflag = 2;
+							Resendcount = RESEND_TIMES;
 							Send_Request(10,1);
 							break;
 						case 11:
@@ -3712,6 +3762,8 @@ void Fac_DebugProcess(void)
 					{
 						SaveSIM.Voltage.Num = 39000;
 					}
+					sendflag = 2;
+					Resendcount = RESEND_TIMES;
 					Send_Request(10,1);
 				}else if(Button_Page.page == 2){//电压控制4档
 					if(Button_Page.index>7)
@@ -4112,6 +4164,8 @@ void Fac_DebugProcess(void)
 					}else{
 						mainswitch = 0;
 					}
+					sendflag = 1;
+					Resendcount = RESEND_TIMES;
 					Send_Request(3,mainswitch);
 				break;
 				default:

@@ -11,14 +11,16 @@ uint8_t DMAsend_Buffer[DMASEND_SIZE];
 GPDMA_Channel_CFG_Type GPDMACfg;
 GPDMA_Channel_CFG_Type GPDMACfg1;
 uint8_t missflag;
+
 void DMA_IRQHandler (void)
 {
 		
-        uint8_t i,ch,j;
+		uint8_t i,ch,j;
 		for(ch = 0;ch < 2;ch++)
 		{
 			if (GPDMA_IntGetStatus(GPDMA_STAT_INT, ch))/* ?ì2éDMAí¨μà0?D??×′ì? */
 			{
+				
 	//                GPDMA_ChannelCmd(0, DISABLE);
 					if(GPDMA_IntGetStatus(GPDMA_STAT_INTTC, ch))
 					{                       
@@ -47,7 +49,7 @@ void DMA_IRQHandler (void)
 //												break;
 //											}
 //										}
-										debug_uart3_init(4);//串口3初始化
+//										debug_uart3_init(4);//串口3初始化
 										lpc1788_DMA_Init();
 									}else{
 //										if(missflag != 0)
@@ -106,7 +108,7 @@ void lpc1788_DMA_Init(void)
 
 	GPDMA_Init();  
 	NVIC_DisableIRQ(DMA_IRQn);               
-	NVIC_SetPriority(DMA_IRQn, ((0x01<<3)|0x01));
+	NVIC_SetPriority(DMA_IRQn, 1/*((0x01<<3)|0x01)*/);
 			
 //DMA USART RX CONFIG	
 	GPDMACfg.ChannelNum = 0;

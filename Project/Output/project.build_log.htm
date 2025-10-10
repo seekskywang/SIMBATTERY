@@ -22,78 +22,140 @@ Dialog DLL:      TARMP1.DLL V1.27.1.0
  
 <h2>Project:</h2>
 H:\SIMBATTERY\Project\project.uvprojx
-Project File Date:  08/04/2023
+Project File Date:  07/17/2025
 
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 4 (build 422)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'Open1788'
-compiling use_disp.c...
-..\User\test/Test.h(74): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
+compiling test.c...
+..\User\Test\test.h(74): warning:  #1295-D: Deprecated declaration EncodeScan - give arg types
   void EncodeScan();
-..\User\UseDisp\use_disp.c(3385): warning:  #177-D: variable "i"  was declared but never referenced
-  	uint32_t i;
-..\User\UseDisp\use_disp.c(7209): warning:  #177-D: variable "i"  was declared but never referenced
-  	uint8_t i=3;		
-..\User\UseDisp\use_disp.c(7261): warning:  #177-D: variable "i"  was declared but never referenced
-  	uint8_t i=5;
-..\User\UseDisp\use_disp.c(7319): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  	strcpy(USART_RX_BUF,CmdStr[x-1]);
-..\User\UseDisp\use_disp.c(7329): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			sprintf(&USART_RX_BUF[len],"%1d",req);
-..\User\UseDisp\use_disp.c(7333): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			sprintf(&USART_RX_BUF[len],"%1d",req);
-..\User\UseDisp\use_disp.c(7338): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			sprintf(&USART_RX_BUF[len],"%1d",req);
-..\User\UseDisp\use_disp.c(7342): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			sprintf(&USART_RX_BUF[len],"%1d",req);
-..\User\UseDisp\use_disp.c(7358): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			strcat(USART_RX_BUF,buf);
-..\User\UseDisp\use_disp.c(7369): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			strcat(USART_RX_BUF,buf);
-..\User\UseDisp\use_disp.c(7375): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			strcat(USART_RX_BUF,buf);
-..\User\UseDisp\use_disp.c(7381): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			strcat(USART_RX_BUF,buf);
-..\User\UseDisp\use_disp.c(7386): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			sprintf(&USART_RX_BUF[len],"%1d",req);
-..\User\UseDisp\use_disp.c(7396): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *restrict"
-  			strcat(USART_RX_BUF,buf);
-..\User\UseDisp\use_disp.c(7315): warning:  #177-D: variable "i"  was declared but never referenced
-  	u8 i,len;
-..\User\UseDisp\use_disp.c(7459): warning:  #177-D: variable "Gmode_Vale"  was declared but never referenced
-    uint8_t Gmode_Vale;
-..\User\UseDisp\use_disp.c(7466): warning:  #177-D: variable "tmpFg"  was declared but never referenced
+..\User\Test\test.c(179): warning:  #223-D: function "RecHandle" declared implicitly
+  		RecHandle();
+..\User\Test\test.c(192): warning:  #127-D: expected a statement
+  }	
+..\User\Test\test.c(161): warning:  #177-D: variable "addr"  was declared but never referenced
+  	uint16_t addr;
+..\User\Test\test.c(162): warning:  #177-D: variable "crc1"  was declared but never referenced
+  	static uint16_t crc1;
+..\User\Test\test.c(185): warning:  #177-D: label "err_ret"  was declared but never referenced
+  err_ret:
+..\User\Test\test.c(386): warning:  #175-D: subscript out of range
+                      ComBuf3.send.buf[7+11]='F';
+..\User\Test\test.c(394): warning:  #175-D: subscript out of range
+  				ComBuf3.send.buf[7+11]='P';
+..\User\Test\test.c(405): warning:  #175-D: subscript out of range
+                      ComBuf3.send.buf[7+11]='F';
+..\User\Test\test.c(414): warning:  #175-D: subscript out of range
+  				ComBuf3.send.buf[7+11]='P';
+..\User\Test\test.c(429): warning:  #175-D: subscript out of range
+          ComBuf3.send.buf[7+12]=0XBF;
+..\User\Test\test.c(450): warning:  #177-D: variable "BC"  was declared but never referenced
+  	unsigned char BC,ZX=0,FX=0;
+..\User\Test\test.c(450): warning:  #177-D: variable "ZX"  was declared but never referenced
+  	unsigned char BC,ZX=0,FX=0;
+..\User\Test\test.c(450): warning:  #177-D: variable "FX"  was declared but never referenced
+  	unsigned char BC,ZX=0,FX=0;
+..\User\Test\test.c(662): warning:  #167-D: argument of type "uint8_t *" is incompatible with parameter of type "char *"
+  			len = SerialRemoteHandleL(len1,USART_RX_BUF);
+..\User\Test\test.c(504): warning:  #177-D: variable "t"  was declared but never referenced
+  	int t=0;
+..\User\Test\test.c(505): warning:  #550-D: variable "len"  was set but never used
+  	uint16_t len;
+..\User\Test\test.c(509): warning:  #177-D: variable "numBlks"  was declared but never referenced
+  	uint32_t  numBlks, blkSize;
+..\User\Test\test.c(509): warning:  #177-D: variable "blkSize"  was declared but never referenced
+  	uint32_t  numBlks, blkSize;
+..\User\Test\test.c(510): warning:  #177-D: variable "inquiryResult"  was declared but never referenced
+  	uint8_t  inquiryResult[INQUIRY_LENGTH],rc;
+..\User\Test\test.c(510): warning:  #177-D: variable "rc"  was declared but never referenced
+  	uint8_t  inquiryResult[INQUIRY_LENGTH],rc;
+..\User\Test\test.c(512): warning:  #550-D: variable "Main_Second"  was set but never used
+  	Main_Second_TypeDed Main_Second;//主参数和幅参赛的序号
+..\User\Test\test.c(515): warning:  #177-D: variable "page"  was declared but never referenced
+      uint8_t page=1,i;
+..\User\Test\test.c(515): warning:  #177-D: variable "i"  was declared but never referenced
+      uint8_t page=1,i;
+..\User\Test\test.c(518): warning:  #177-D: variable "TrigFlag"  was declared but never referenced
+  	static uint8_t TrigFlag=0;
+..\User\Test\test.c(520): warning:  #177-D: variable "Uart"  was declared but never referenced
+  	Send_Ord_Typedef Uart;
+..\User\Test\test.c(1159): warning:  #177-D: variable "Uart"  was declared but never referenced
+  	Send_Ord_Typedef Uart;
+..\User\Test\test.c(1571): warning:  #177-D: variable "Uart"  was declared but never referenced
+  	Send_Ord_Typedef Uart;
+..\User\Test\test.c(2689): warning:  #177-D: variable "Set_Time"  was declared but never referenced
+      RTC_TIME_Type Set_Time;
+..\User\Test\test.c(3710): warning:  #177-D: variable "set_num"  was declared but never referenced
+      uint8_t set_num;
+..\User\Test\test.c(3711): warning:  #177-D: variable "num_flag"  was declared but never referenced
+      uint8_t num_flag=0;
+..\User\Test\test.c(3712): warning:  #177-D: variable "debugbuff"  was declared but never referenced
+      uint8_t debugbuff[20];
+..\User\Test\test.c(3713): warning:  #177-D: variable "setupflag"  was declared but never referenced
+      uint8_t setupflag=0,sendnum;
+..\User\Test\test.c(3713): warning:  #177-D: variable "sendnum"  was declared but never referenced
+      uint8_t setupflag=0,sendnum;
+..\User\Test\test.c(4229): warning:  #223-D: function "SetErr_ACK" declared implicitly
+  		return SetErr_ACK(buf,addr ,CMD_ERR); 
+..\User\Test\test.c(4235): warning:  #940-D: missing return statement at end of non-void function "Uart_Process" 
+  }
+..\User\Test\test.c(4195): warning:  #177-D: variable "temp1"  was declared but never referenced
+      uint32_t temp1;
+..\User\Test\test.c(4196): warning:  #550-D: variable "Gmode_Vale"  was set but never used
+      uint8_t Gmode_Vale;
+..\User\Test\test.c(4197): warning:  #177-D: variable "i"  was declared but never referenced
+  	uint8_t i,j;
+..\User\Test\test.c(4197): warning:  #177-D: variable "j"  was declared but never referenced
+  	uint8_t i,j;
+..\User\Test\test.c(4200): warning:  #177-D: variable "str"  was declared but never referenced
+  	char str[30]={0};
+..\User\Test\test.c(4201): warning:  #177-D: variable "cmd_flag"  was declared but never referenced
+  	int cmd_flag=255;
+..\User\Test\test.c(4202): warning:  #177-D: variable "templen"  was declared but never referenced
+  	uint8_t templen =0;
+..\User\Test\test.c(4203): warning:  #177-D: variable "tmpFg"  was declared but never referenced
   	uint8_t tmpFg;
-..\User\UseDisp\use_disp.c(7467): warning:  #177-D: variable "LM_S_Vale"  was declared but never referenced
+..\User\Test\test.c(4204): warning:  #550-D: variable "LM_S_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\UseDisp\use_disp.c(7467): warning:  #177-D: variable "LOW_I_Vale"  was declared but never referenced
+..\User\Test\test.c(4204): warning:  #550-D: variable "LOW_I_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\UseDisp\use_disp.c(7467): warning:  #177-D: variable "H_L_Vale"  was declared but never referenced
+..\User\Test\test.c(4204): warning:  #550-D: variable "H_L_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\UseDisp\use_disp.c(7467): warning:  #177-D: variable "SWITCH_Vale"  was declared but never referenced
+..\User\Test\test.c(4204): warning:  #550-D: variable "SWITCH_Vale"  was set but never used
   	uint8_t LM_S_Vale,LOW_I_Vale,H_L_Vale,SWITCH_Vale;
-..\User\UseDisp\use_disp.c(7468): warning:  #177-D: variable "I_ADC_Vale"  was declared but never referenced
+..\User\Test\test.c(4205): warning:  #550-D: variable "I_ADC_Vale"  was set but never used
   	uint16_t I_ADC_Vale,V_ADC_Vale;
-..\User\UseDisp\use_disp.c(7468): warning:  #177-D: variable "V_ADC_Vale"  was declared but never referenced
+..\User\Test\test.c(4205): warning:  #550-D: variable "V_ADC_Vale"  was set but never used
   	uint16_t I_ADC_Vale,V_ADC_Vale;
-..\User\UseDisp\use_disp.c(7470): warning:  #177-D: variable "Lvl_Vale"  was declared but never referenced
+..\User\Test\test.c(4206): warning:  #550-D: variable "V_CS_Vale"  was set but never used
+  	int32_t V_CS_Vale,I_CS_Vale;
+..\User\Test\test.c(4206): warning:  #550-D: variable "I_CS_Vale"  was set but never used
+  	int32_t V_CS_Vale,I_CS_Vale;
+..\User\Test\test.c(4207): warning:  #550-D: variable "Lvl_Vale"  was set but never used
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\UseDisp\use_disp.c(7470): warning:  #177-D: variable "fadcx"  was declared but never referenced
+..\User\Test\test.c(4207): warning:  #177-D: variable "fadcx"  was declared but never referenced
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\UseDisp\use_disp.c(7470): warning:  #177-D: variable "fsingal"  was declared but never referenced
+..\User\Test\test.c(4207): warning:  #177-D: variable "fsingal"  was declared but never referenced
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\UseDisp\use_disp.c(7470): warning:  #177-D: variable "fVale"  was declared but never referenced
+..\User\Test\test.c(4207): warning:  #177-D: variable "fVale"  was declared but never referenced
   	float Lvl_Vale,fadcx,fsingal, fVale;
-..\User\UseDisp\use_disp.c(8076): warning:  #177-D: variable "i"  was declared but never referenced
-  	u8 i;
-..\User\UseDisp\use_disp.c(2553): warning:  #177-D: function "Dis_Dot"  was declared but never referenced
-  static  void  Dis_Dot(void)
-..\User\UseDisp\use_disp.c: 30 warnings, 0 errors
+..\User\Test\test.c(4210): warning:  #177-D: variable "pntlen"  was declared but never referenced
+  	uint8_t pntlen = 0;
+..\User\Test\test.c(5769): warning:  #550-D: variable "j"  was set but never used
+  	uint8_t i,j,k=0;
+..\User\Test\test.c(5769): warning:  #177-D: variable "k"  was declared but never referenced
+  	uint8_t i,j,k=0;
+..\User\Test\test.c(5954): warning:  #550-D: variable "bytes_written"  was set but never used
+      uint32_t  bytes_written;
+..\User\Test\test.c(6474): warning:  #550-D: variable "password_flag"  was set but never used
+      char password_flag=0;
+..\User\Test\test.c: 61 warnings, 0 errors
 linking...
-Program Size: Code=73860 RO-data=36764 RW-data=780 ZI-data=19684  
+Program Size: Code=80576 RO-data=34792 RW-data=856 ZI-data=19680  
 FromELF: creating hex file...
 After Build - User command #1: C:\Keil_v5\ARM\ARMCC\bin\fromelf.exe --bin  -o ..\update\update.bin Output\project.axf
-".\Output\project.axf" - 0 Error(s), 30 Warning(s).
+".\Output\project.axf" - 0 Error(s), 61 Warning(s).
 
 <h2>Software Packages used:</h2>
 

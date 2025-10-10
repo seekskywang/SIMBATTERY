@@ -58,6 +58,8 @@ static void MODS_03H(void);
 static void MODS_06H(void);
 uint16_t CRC16(uint8_t *_pBuf, uint16_t _usLen);
 uint8_t graphunit;
+uint32_t sendmscount;
+uint8_t mswatch1st;
 /*********************************************************************//**
  * @brief		Puts a character to UART port
  * @param[in]	UARTx	Pointer to UART peripheral
@@ -974,17 +976,16 @@ void UART3_IRQHandler(void)
     uint8_t Status,dat;
 //    uint8_t *rxbuf;
 //    Status=UART_GetLineStatus(LPC_UART3);//
-    Status=UART_ReceiveByte(LPC_UART3);
+	Status=UART_ReceiveByte(LPC_UART3);
 	if (!ComBuf3.rec.end)//接收没结束
-    {
-        g_mods_timeout = 2;
+	{
+		g_mods_timeout = 2;
 		if (g_tModS.RxCount < S_RX_BUF_SIZE)
 		{
 			g_tModS.RxBuf[g_tModS.RxCount++] = Status;
 			Tick_10ms = 0;
 		}
-    }
-
+	}
 }
 
 void RecHandle(void)
@@ -1028,7 +1029,7 @@ static uint8_t MODS_ReadRegValue(uint16_t reg_addr, uint8_t *reg_value)
 		break;
 		case SLAVE_REG_P01:
 			value = (Test_Dispvalue.Imvalue.sign == 1)?Test_Dispvalue.Imvalue.Num:0;
-			if(SaveSIM.Iraly == 0)
+			if(Irange == 0)
 			{
 				if(Test_Dispvalue.Imvalue.Num > 10000)
 				{
@@ -1055,7 +1056,7 @@ static uint8_t MODS_ReadRegValue(uint16_t reg_addr, uint8_t *reg_value)
 			break;
 		case SLAVE_REG_P03: //输出电流
 			value = (Test_Dispvalue.Imvalue.sign == 1)?Test_Dispvalue.Imvalue.Num:0;
-			if(SaveSIM.Iraly == 0)
+			if(Irange == 0)
 			{
 				if(Test_Dispvalue.Imvalue.Num > 10000)
 				{
@@ -1168,7 +1169,9 @@ static uint8_t MODS_WriteRegValue(uint16_t reg_addr, uint16_t reg_value)
         case WRITE_REG_P00://设定输出电压
 			SaveSIM.Voltage.Num = reg_value;
 //			sendflag = 2;
-			Send_Request(10,1);
+			sendflag = 3;
+			Resendcount = RESEND_TIMES;
+			Send_Request(18,1);
 //			Savetoeeprom();
 			if(GetSystemStatus() == SYS_STATUS_TEST)
 			{
@@ -1178,7 +1181,9 @@ static uint8_t MODS_WriteRegValue(uint16_t reg_addr, uint16_t reg_value)
 		case WRITE_REG_P01://设定输出电流
 			SaveSIM.LoadPC.Num = reg_value;
 //			sendflag = 2;
-			Send_Request(10,1);
+			sendflag = 3;
+			Resendcount = RESEND_TIMES;
+			Send_Request(18,1);
 //			Savetoeeprom();
 			if(GetSystemStatus() == SYS_STATUS_TEST)
 			{
@@ -1191,7 +1196,9 @@ static uint8_t MODS_WriteRegValue(uint16_t reg_addr, uint16_t reg_value)
 		case WRITE_REG_P03: //设定输入电流
 			SaveSIM.ChargePC.Num = reg_value;
 //			sendflag = 2;
-			Send_Request(10,1);
+			sendflag = 3;
+			Resendcount = RESEND_TIMES;
+			Send_Request(18,1);
 //			Savetoeeprom();
 			if(GetSystemStatus() == SYS_STATUS_TEST)
 			{
@@ -1213,11 +1220,17 @@ static uint8_t MODS_WriteRegValue(uint16_t reg_addr, uint16_t reg_value)
 					SaveSIM.Iraly = 0;
 				}
 			}
-			Send_Request(10,1);
+			sendflag = 5;
+			Resendcount = RESEND_TIMES;
+			Send_Request(20,1);
 			break;
 		case WRITE_REG_P06:
 			mainswitch = reg_value;
 //			sendflag = 1;
+			mswatch1st = mainswitch;
+//			sendmscount++;
+			sendflag = 1;
+			Resendcount = RESEND_TIMES;
 			Send_Request(3,mainswitch);
 			break;	
 		default:
