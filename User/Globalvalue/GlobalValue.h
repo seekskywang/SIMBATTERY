@@ -485,12 +485,23 @@ typedef struct
 	uint32_t Unit;
 }SetNum_TypeDef;
 
+typedef struct 
+{
+	uint8_t swtich;//步骤开关
+	uint32_t Vol;//设置电压
+	uint32_t CurMax;//设置电流上限
+	uint32_t CurMin;//设置电流下限
+	uint32_t StartTime;//启动稳定时间
+	uint32_t TestTime;//测试时间
+	uint32_t ComptTime;//判断稳定时间
+}SetAuto_TypeDef;
+
 typedef struct
 {	
 	Sort_TypeDef Voltage;//电压
 	Sort_TypeDef ChargePC;//充电保护电流
 	Sort_TypeDef LoadPC;//放电保护电流
-    Sort_TypeDef QuickV[6];//快捷电压值
+	Sort_TypeDef QuickV[6];//快捷电压值
 	Sort_TypeDef ChargePT;//充电保护时间
 	Sort_TypeDef LoadPT;//放电保护时间
 	uint8_t qvflag;//快捷电压选项
@@ -506,6 +517,7 @@ typedef struct
 	uint8_t Iraly;
 	uint8_t Version;
 	uint8_t Sense;//远端测量开关
+	SetAuto_TypeDef AutoSetPara[5];
 }SaveSet;
 
 extern SaveSet SaveSIM;
@@ -681,9 +693,10 @@ enum SysStatusEnum
 	SYS_STATUS_USERDEBUG,//用户校正 
 	SYS_STATUS_FACRDEBUG, //工厂校正
 	SYS_STATUS_SYSSET,     //系统设置
-    SYS_STATUS_LIMITSET,     //极限设置
-    SYS_STATUS_ITEMSET,//列表扫描设置
+	SYS_STATUS_LIMITSET,     //极限设置
+	SYS_STATUS_ITEMSET,//列表扫描设置
 	SYS_STATUS_TOOL,//工具
+	SYS_STATUS_AUTOTEST ,			//自动测试
 };
 //==========================================================
 //分选状态

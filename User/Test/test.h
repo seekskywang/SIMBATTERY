@@ -33,6 +33,7 @@ void Power_Process(void);
 
 //测试程序
 void Test_Process(void);
+void AutoTest_Process(void);
 
 //文件管理程序
 void File_Process(void);

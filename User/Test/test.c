@@ -1167,7 +1167,7 @@ void Setup_Process(void)
 //	pt=(uint32_t *)&SaveData.Main_Func;
 	Button_Page.index=0;
 	Button_Page.page=0;
-    Disp_Test_Set_Item();
+	Disp_Test_Set_Item();
 	Delay_Key();
  	while(GetSystemStatus()==SYS_STATUS_SETUPTEST)
 	{
@@ -1196,6 +1196,330 @@ void Setup_Process(void)
 		if(Disp_Flag==1)
 		{
 			DispSet_value(&Button_Page);
+			Disp_Flag=0;
+		
+		}
+		
+//		if(timer0_counter>0)//请求数据
+//		{
+//			switch(Uart_Send_Flag)
+//			{
+//				case 0:
+////					Send_Request();
+//					break;
+//				case 1:
+//					Send_Main_Ord();
+//					break;
+//				case 2:
+//					Send_Freq(&Uart);
+//					break;
+//				default:
+////					Send_Request();
+//					break;
+//			
+//			}
+//			Uart_Send_Flag=0;
+//			
+//			timer0_counter=0;
+//		
+//		
+//		}
+		key=HW_KeyScsn();
+		if(key==0xff)
+		{
+			keynum=0;
+		}
+		else
+			keynum++;
+		if(keynum==7)
+		{	Disp_Flag=1;
+			Key_Beep();
+			switch(key)
+			{
+				case Key_F1:
+					
+					switch(Button_Page.index)
+					{
+						case 0:
+
+								SetSystemStatus(SYS_STATUS_TEST);//
+
+								
+							break;
+						default:
+							break;
+					
+					
+					}
+
+				break;
+				case Key_F2:
+					
+
+					switch(Button_Page.index)
+					{
+						case 0:
+							SetSystemStatus(SYS_STATUS_SYSSET);
+								
+							break;
+						default:
+							break;
+					
+					
+					}				
+				
+
+				break;
+				case Key_F3:
+					
+					switch(Button_Page.index)
+					{
+						case 0:
+							SetSystemStatus(SYS_STATUS_AUTOTEST);
+						break;
+						default:
+							break;
+					
+					
+					}	
+					
+				break;
+				case Key_F4:
+					
+					switch(Button_Page.index)
+					{
+						case 0:
+							if(Button_Page.page==0)				//SYS_STATUS_SYSSET
+							    
+//								if(Button_Page.page==0)
+//								SetSystemStatus(SYS_STATUS_ITEMSET);
+							break;
+						default:
+							break;
+					
+					
+					}	
+				
+				break;
+				case Key_F5:
+					
+					switch(Button_Page.index)
+					{
+						case 0:
+//							if(Button_Page.page==0)
+//								Button_Page.page=1;
+//							else
+//								Button_Page.page=0;
+////							page=2;
+//							Disp_Button_TestSet(page);
+						break;
+						case 1:
+							if(Button_Page.page<1)
+								Button_Page.page++;
+							else
+								Button_Page.page=0;
+
+						
+						break;
+					
+					
+					}
+                    
+					
+				break;
+				case Key_Disp:
+						
+                        SetSystemStatus(SYS_STATUS_TEST);
+				break;
+				case Key_SETUP:
+						
+                        SetSystemStatus(SYS_STATUS_SETUPTEST);
+				break;
+				case Key_FAST:
+					
+				break;
+//				case Key_LEFT:
+//					
+//					if(Button_Page.index==0)
+//						Button_Page.index=6;
+//					else
+//					if(Button_Page.index>3)
+//						Button_Page.index-=3;
+//					else
+//						Button_Page.index+=2;
+//					Button_Page.page=0;
+//						
+//				break;
+//				case Key_RIGHT:
+//					
+//					if(Button_Page.index==0)
+//						Button_Page.index=1;
+//					else
+//					if(Button_Page.index<=3)
+//						Button_Page.index+=3;
+//					else
+//						Button_Page.index-=2;
+//					Button_Page.page=0;
+//						
+//				break;
+//				case Key_DOWN:
+//					
+//					if(Button_Page.index>5)
+//						Button_Page.index=0;
+//					else
+//						Button_Page.index++;
+//					Button_Page.page=0;
+//					
+//				break;
+//				case Key_UP:
+//					
+//					if(Button_Page.index<1)
+//						Button_Page.index=6;
+//					else
+//						Button_Page.index--;
+//					Button_Page.page=0;
+//				break;
+				case Key_NUM1:											
+				//break;
+				case Key_NUM2:
+				//break;
+				case Key_NUM3:
+				//break;
+				case Key_NUM4:
+				//break;
+				case Key_NUM5:
+				//break;
+				case Key_NUM6:
+				//break;
+				case Key_NUM7:
+				//break;
+				case Key_NUM8:
+				//break;
+				case Key_NUM9:
+				//break;
+				case Key_NUM0:
+				//break;
+				case Key_DOT:					
+					switch(Button_Page.index)
+					{
+						case 1:
+							Coordinates.xpos=LIST1+88+16;
+							Coordinates.ypos=FIRSTLINE;
+							Coordinates.lenth=76;
+							SaveSIM.QuickV[0]=Disp_Set_Num(&Coordinates);
+							break;
+						case 2:
+							Coordinates.xpos=LIST1+88+16;
+							Coordinates.ypos=FIRSTLINE+SPACE1*1;
+							Coordinates.lenth=76;
+							SaveSIM.QuickV[1]=Disp_Set_Num(&Coordinates);
+							break;
+						case 3:
+							Coordinates.xpos=LIST1+88+16;
+							Coordinates.ypos=FIRSTLINE+SPACE1*2;
+							Coordinates.lenth=76;
+							SaveSIM.QuickV[2]=Disp_Set_Num(&Coordinates);
+							break;
+						case 4:
+							Coordinates.xpos=LIST2+88+16;
+							Coordinates.ypos=FIRSTLINE;
+							Coordinates.lenth=76;
+							SaveSIM.QuickV[3]=Disp_Set_Num(&Coordinates);
+							break;
+						case 5:
+							Coordinates.xpos=LIST2+88+16;
+							Coordinates.ypos=FIRSTLINE+SPACE1;
+							Coordinates.lenth=76;
+							SaveSIM.QuickV[4]=Disp_Set_Num(&Coordinates);
+							break;
+						case 6:
+							Coordinates.xpos=LIST2+88+16;
+							Coordinates.ypos=FIRSTLINE+SPACE1*2;
+							Coordinates.lenth=76;
+							SaveSIM.QuickV[5]=Disp_Set_Num(&Coordinates);
+							break;
+						default:
+							break;					
+					
+					}
+					Savetoeeprom();
+				case Key_BACK:
+					
+				break;
+				case Key_LOCK:
+					
+				break;
+				case Key_BIAS:
+					
+				break;
+				case Key_REST:
+					
+				break;
+				case Key_TRIG:
+					
+				break;
+				default:
+					
+				break;
+					
+			}
+		
+		
+		}
+	 	
+	
+	
+	
+	}
+	Savetoeeprom();
+}
+
+
+//自动测试
+void AutoTest_Process(void)
+{
+
+	Button_Page_Typedef Button_Page;
+	Disp_Coordinates_Typedef  Coordinates;
+	Send_Ord_Typedef Uart;
+	
+	uint32_t keynum=0;
+	uint8_t key;
+//    uint8_t page=1;
+	uint8_t Disp_Flag=1;
+//	uint8_t index=0;
+//	uint32_t *pt;
+//	pt=(uint32_t *)&SaveData.Main_Func;
+	Button_Page.index=0;
+	Button_Page.page=0;
+	Disp_AutoTest_Item();
+	Delay_Key();
+ 	while(GetSystemStatus()==SYS_STATUS_AUTOTEST)
+	{
+		if(spintest != 0)
+		{
+			Key_Beep();
+			if(spintest == 1)
+			{
+				if(Button_Page.index>5)
+					Button_Page.index=0;
+				else
+					Button_Page.index++;
+				Button_Page.page=0;
+			}else if(spintest == 2){
+				if(Button_Page.index<1)
+					Button_Page.index=6;
+				else
+					Button_Page.index--;
+				Button_Page.page=0;
+			}
+			
+			spintest = 0;
+			Disp_Flag=1;
+		}
+		
+		if(Disp_Flag==1)
+		{
 			Disp_Flag=0;
 		
 		}

@@ -44,6 +44,7 @@ void Disp_Range_Item(void);//档号显示主菜单项目显示
 void Disp_Range_Count_Item(void);//档计数显示界面
 void Disp_List_Count_Item(void);//列表显示子函数
 void Disp_Test_Set_Item(void);  //测量设置界面显示菜单的项
+void Disp_AutoTest_Item(void);
 void Disp_UserCheck_Item(void);	//用户校正
 void Disp_FacrCheck_Item(Button_Page_Typedef* Button_Page);
 void Disp_LimitList_Item(void);//极限列表设置

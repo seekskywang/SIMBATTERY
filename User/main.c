@@ -237,7 +237,11 @@ int main(void)
 			case SYS_STATUS_SETUPTEST:	//测量设置
         lcd_Clear(LCD_COLOR_TEST_BACK);
 				Setup_Process();//设置处理
-				break;
+			break;
+			case SYS_STATUS_AUTOTEST:	//测量设置
+        lcd_Clear(LCD_COLOR_TEST_BACK);
+				AutoTest_Process();//设置处理
+			break;
 //			case SYS_STATUS_USERDEBUG: //用户校正界面
 //                lcd_Clear(LCD_COLOR_TEST_BACK);
 //				Use_DebugProcess();
@@ -250,10 +254,10 @@ int main(void)
 //                lcd_Clear(LCD_COLOR_TEST_BACK);
 //                Use_ITEMSetProcess();
 //                break;
-            case SYS_STATUS_SYSSET : //系统设置
-                
-                Use_SysSetProcess();
-                break;
+			case SYS_STATUS_SYSSET : //系统设置
+					
+					Use_SysSetProcess();
+					break;
 //			case SYS_STATUS_TOOL://工具
 //				Soft_Turnon();
 //			break;

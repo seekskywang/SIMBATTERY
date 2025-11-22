@@ -787,6 +787,26 @@ const uint8_t	Set_testitem_E[][9+1]=
 	{"FASTV5  :"},
 	{"FASTV6  :"},
 };
+
+const uint8_t	Auto_Test_Lable[][5][10]=
+{
+	{
+		{"选择"},
+		{"设置电压"},
+		{"测量电流"},
+		{"时间"},
+		{"判断"},
+	},
+	{
+		{"Switch"},
+		{"Voltage"},
+		{"Current"},
+		{"Time"},
+		{"Comp"},
+	},
+	
+	
+};
 //const uint8_t Sys_Setitem_E[][10+1]=
 //{
 //	{"仪表功能 :"},
@@ -855,7 +875,7 @@ const uint8_t Sys_Setitem_E[][10+1]=
 const uint8_t All_TopName[][21+1]=
 {
 	{"< 测量显示 >"},
-	{"< 档号显示 >"},
+	{"< 自动测试 >"},
 	{"< 档计数显示 >"},
 	{"< 列表扫描显示 >"},
 	{"< 测量设置 >"},
@@ -870,7 +890,7 @@ const uint8_t All_TopName[][21+1]=
 const uint8_t All_TopName_E[][21+1]=
 {
 	{"< MEAS DISPLAY >"},
-	{"< BIN No. DISP >"},
+	{"< AUTO TEST >"},
 	{"< BIN COUNT DISP >"},
 	{"< LIST SWEEP DISP >"},
 	{"< MEASURE SETUP >"},
@@ -2577,7 +2597,33 @@ static  void  Dis_Dot(void)
 
 }
 
-
+//自动测试页面
+void Disp_AutoTest_Item(void)
+{
+	uint32_t i;
+	
+	LCD_DrawRect( 0, 0, 168, 22 , LCD_COLOR_TEST_BAR);
+//	Disp_TopBar_Color();
+	Disp_Fastbutton();//显示快速按键
+	Colour.Fword=White;
+	Colour.black=LCD_COLOR_TEST_BAR;
+	if(SaveSIM.lang ==1)
+	{
+		WriteString_16(0, 4, All_TopName_E[1],  0);
+	}else if(SaveSIM.lang ==0){
+		WriteString_16(0, 4, All_TopName[1],  0);
+	}
+	Colour.black=LCD_COLOR_TEST_BACK;
+	for(i=0;i<5;i++)
+	{
+		if(i>1)
+		{
+			WriteString_16(20+i*100, FIRSTLINE, Auto_Test_Lable[SaveSIM.lang][i],  0);
+		}else{
+			WriteString_16(20+i*80, FIRSTLINE, Auto_Test_Lable[SaveSIM.lang][i],  0);
+		}
+	}
+}
 
 //列表显示界面	   //  测量设置界面显示菜单的项
 void Disp_Test_Set_Item(void)
