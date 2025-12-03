@@ -57,10 +57,15 @@ void Use_LimitSetProcess(void);//极限列表设置
 void Use_ITEMSetProcess(void);//列表扫描设置
 int8_t PackStandFrame(int8_t * framebuf, int8_t * datbuf, int8_t len);
 Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Disp_Coordinates);
+Sort_TypeDef Disp_NumKeyboard_SetAutoC(Disp_Coordinates_Typedef *Coordinates );
 Sort_TypeDef Disp_NumKeyboard_time(Disp_Coordinates_Typedef *Disp_Coordinates);
+Sort_TypeDef Disp_NumKeyboard_SetTV(Disp_Coordinates_Typedef *Coordinates );
 Sort_TypeDef Disp_Set_Num(Disp_Coordinates_Typedef *Coordinates);
+Sort_TypeDef Disp_Set_TrigV(Disp_Coordinates_Typedef *Coordinates);
 Sort_TypeDef Disp_Set_C(Disp_Coordinates_Typedef *Coordinates);
 Sort_TypeDef Disp_Set_T(Disp_Coordinates_Typedef *Coordinates);
+Sort_TypeDef Disp_Set_AutoC(Disp_Coordinates_Typedef *Coordinates);
+Sort_TypeDef Disp_Set_AutoT(Disp_Coordinates_Typedef *Coordinates);
 uint8_t Freq_Set_Num(Disp_Coordinates_Typedef *Coordinates);
 uint8_t Avg_Set_Num(Disp_Coordinates_Typedef *Coordinates);//平均数设置
 Sort_TypeDef Disp_Set_InputNum(Disp_Coordinates_Typedef *Coordinates);

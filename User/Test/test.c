@@ -17,6 +17,7 @@
 #include "lpc177x_8x_rtc.h"
 #include "open.h"
 #include "lpc177x_8x_gpio.h"
+#include <stdlib.h>
 
 const char *PASSWORD="12345789";
 uint8_t  Avg_Test_Main[25][6];
@@ -28,7 +29,15 @@ uint32_t Tick_10ms=0;
 uint32_t OldTick;
 uint32_t sendcount;
 u8 Resendcount;
-
+uint32_t autofinishdelay;
+const uint8_t Auto_Status_Item[][6+1]=
+{
+	"待测",
+	"启动",
+	"测试",
+	"稳定",
+	"完成",
+};
 const uint8_t Disp_Unit1[]={'p','n','u','m',' ','k','M'};
 const uint8_t Uart_Ordel[]={0x60,0x70,0x71,0x80,0x90,0xa0,0xb0,0xc0,0xe0};
 const uint8_t READDATA[7]={0xAB,0x01,0x06,0x03,0x08,0xbf,'\0'};
@@ -60,6 +69,16 @@ uint8_t spindelay;
 uint8_t spinsave;
 uint8_t bootdelay;
 uint8_t spinlock;
+
+
+
+
+u8 currentStep = 0;
+u32 autoTimer = 0; // 基于0.1s节拍的倒计时
+u8 autototalsteps = 0;//自动测试总步数
+u8 autostepnum[10] ={0,0,0,0,0,0,0,0,0,0};//自动测试每一步的序号
+u8 autocompres[10] ={0,0,0,0,0,0,0,0,0,0};//自动测试每一步的分选结果
+uint8_t setautoparaflag;
 //const uint8_t Disp_Main_Ord[][3]={
 //	{1,1,0},
 //	{1,1,1},
@@ -531,8 +550,8 @@ void Test_Process(void)
 	Main_Second.Second_falg=0;
 	Delay_Key();
 	Send_Request(10,1);//开机设置
-//    GPIO_ClearInt(0, 1<<19);
-//    NVIC_EnableIRQ(GPIO_IRQn);
+    GPIO_ClearInt(0, 1<<19);
+    NVIC_EnableIRQ(GPIO_IRQn);
 	encodertest1 = EncoderA;
 	spintest = 0;
 	coder_flag = 0;
@@ -1013,7 +1032,7 @@ void Test_Process(void)
 					Savetoeeprom();
 				break;
 				case Key_BACK:
-					Send_Request(11,1);
+//					Send_Request(11,1);
 				break;
 				case Key_LOCK:
 					if(lock_flag)
@@ -1162,16 +1181,13 @@ void Setup_Process(void)
 	uint8_t key;
 //    uint8_t page=1;
 	uint8_t Disp_Flag=1;
-//	uint8_t index=0;
-//	uint32_t *pt;
-//	pt=(uint32_t *)&SaveData.Main_Func;
 	Button_Page.index=0;
 	Button_Page.page=0;
 	Disp_Test_Set_Item();
 	Delay_Key();
  	while(GetSystemStatus()==SYS_STATUS_SETUPTEST)
 	{
-	    if(spintest != 0)
+		if(spintest != 0)
 		{
 			Key_Beep();
 			if(spintest == 1)
@@ -1200,30 +1216,7 @@ void Setup_Process(void)
 		
 		}
 		
-//		if(timer0_counter>0)//请求数据
-//		{
-//			switch(Uart_Send_Flag)
-//			{
-//				case 0:
-////					Send_Request();
-//					break;
-//				case 1:
-//					Send_Main_Ord();
-//					break;
-//				case 2:
-//					Send_Freq(&Uart);
-//					break;
-//				default:
-////					Send_Request();
-//					break;
-//			
-//			}
-//			Uart_Send_Flag=0;
-//			
-//			timer0_counter=0;
-//		
-//		
-//		}
+
 		key=HW_KeyScsn();
 		if(key==0xff)
 		{
@@ -1338,47 +1331,7 @@ void Setup_Process(void)
 				case Key_FAST:
 					
 				break;
-//				case Key_LEFT:
-//					
-//					if(Button_Page.index==0)
-//						Button_Page.index=6;
-//					else
-//					if(Button_Page.index>3)
-//						Button_Page.index-=3;
-//					else
-//						Button_Page.index+=2;
-//					Button_Page.page=0;
-//						
-//				break;
-//				case Key_RIGHT:
-//					
-//					if(Button_Page.index==0)
-//						Button_Page.index=1;
-//					else
-//					if(Button_Page.index<=3)
-//						Button_Page.index+=3;
-//					else
-//						Button_Page.index-=2;
-//					Button_Page.page=0;
-//						
-//				break;
-//				case Key_DOWN:
-//					
-//					if(Button_Page.index>5)
-//						Button_Page.index=0;
-//					else
-//						Button_Page.index++;
-//					Button_Page.page=0;
-//					
-//				break;
-//				case Key_UP:
-//					
-//					if(Button_Page.index<1)
-//						Button_Page.index=6;
-//					else
-//						Button_Page.index--;
-//					Button_Page.page=0;
-//				break;
+
 				case Key_NUM1:											
 				//break;
 				case Key_NUM2:
@@ -1474,15 +1427,175 @@ void Setup_Process(void)
 	Savetoeeprom();
 }
 
+//自动测试倒计时显示
+void AutoTimerDisp(void)
+{
+	Colour.black=LCD_COLOR_TEST_BACK;
+	WriteString_16(240,4,Auto_Status_Item[GetAutopStatus()],0);
+	Hex_Format(autoTimer, 1 , 4 , 0);
+	WriteString_16(280,4,DispBuf,0);
+}
+
+void SetAutoVol(u32 volt)
+{
+	SaveSIM.Voltage.Num = volt;
+	sendflag = 2;
+	Resendcount = RESEND_TIMES;
+	Send_Request(10,1);
+}
+
+//自动测试参数全部初始化
+void AutoTestInitAll(void)
+{
+	u8 i,j = 0;
+	autototalsteps = 0;
+	for(i=0;i<10;i++)
+	{
+		AutoRes[i].Comp = NONE;
+		AutoRes[i].Current = 0;
+		AutoRes[i].Unit = 0;
+		AutoRes[i].Sign = 0;
+		if(SaveSIM.AutoSetPara[i].swtich == 1)
+		{
+			autototalsteps++;
+			autostepnum[j++] = i;
+		}
+	}
+	SetAutoStatus(AUTOTEST_IDLE);
+	currentStep = 0;
+	autoTimer = 0;
+	SetAutoVol(SaveSIM.AutoSetPara[autostepnum[0]].Vol);
+}
+
+//自动测试参数初始化
+void AutoTestInit(void)
+{
+	u8 i,j = 0;
+	autototalsteps = 0;
+	for(i=0;i<10;i++)
+	{
+		if(SaveSIM.AutoSetPara[i].swtich == 1)
+		{
+			autototalsteps++;
+			autostepnum[j++] = i;
+		}
+	}
+	SetAutoStatus(AUTOTEST_IDLE);
+	currentStep = 0;
+	autoTimer = 0;
+	SetAutoVol(SaveSIM.AutoSetPara[autostepnum[0]].Vol);
+}
+
+void AutoCompHandle(void)
+{
+	static u32 CompVal,CompMin,CompMax = 0;
+	CompMin = SaveSIM.AutoSetPara[autostepnum[currentStep]].CurMin * 
+	pow(1000,SaveSIM.AutoSetPara[autostepnum[currentStep]].CurMinUnit);
+	
+	CompMax = SaveSIM.AutoSetPara[autostepnum[currentStep]].CurMax * 
+	pow(1000,SaveSIM.AutoSetPara[autostepnum[currentStep]].CurMaxUnit);
+	if(Irange == 1)
+	{
+		CompVal = Test_Dispvalue.Imvalue.Num*1000;
+		AutoRes[autostepnum[currentStep]].Unit = 1;
+	}else{
+		CompVal = Test_Dispvalue.Imvalue.Num;
+		AutoRes[autostepnum[currentStep]].Unit = 0;
+	}
+	AutoRes[autostepnum[currentStep]].Current = Test_Dispvalue.Imvalue.Num;
+	AutoRes[autostepnum[currentStep]].Sign = Test_Dispvalue.Imvalue.sign+1;
+	if(CompVal > CompMax || CompVal < CompMin)
+	{
+		AutoRes[autostepnum[currentStep]].Comp = FAIL;
+	}else{
+		AutoRes[autostepnum[currentStep]].Comp = PASS;
+	}
+	
+}
+
+void AutoTestHandle(u8 *page)
+{
+	switch(GetAutopStatus())
+	{
+		case AUTOTEST_IDLE:
+		{
+			autoTimer = SaveSIM.AutoSetPara[autostepnum[currentStep]].StartTime;
+			SetAutoStatus(AUTOTEST_STEP_START);
+		}break;
+		case AUTOTEST_STEP_START:
+		{
+			if(autoTimer == 0)//启动倒计时
+			{
+				autoTimer = SaveSIM.AutoSetPara[autostepnum[currentStep]].TestTime;
+				SetAutoStatus(AUTOTEST_STEP_TESTING);
+			}
+		}break;
+		case AUTOTEST_STEP_TESTING:
+		{
+			if(autoTimer == 0)//测试倒计时
+			{
+				autoTimer = SaveSIM.AutoSetPara[autostepnum[currentStep]].ComptTime;
+				SetAutoStatus(AUTOTEST_STEP_WAIT_STABLE);
+			}
+		}break;
+		case AUTOTEST_STEP_WAIT_STABLE:
+		{
+			if(autoTimer == 0)//测试倒计时
+			{
+				AutoCompHandle();
+				autoresflag = 1;
+				if(currentStep+1 < autototalsteps)
+				{
+					currentStep++;
+					if(*page == 0)
+					{
+						if(autostepnum[currentStep] > 4)
+						{
+							*page = 1;
+							Disp_AutoTest_Item(*page);
+						}
+					}
+					SetAutoVol(SaveSIM.AutoSetPara[autostepnum[currentStep]].Vol);
+					SetAutoStatus(AUTOTEST_IDLE);
+				}else{
+					if(SaveSIM.AutoLoop == 0)
+					{
+						autofinishflag = 1;
+						autofinishdelay = 50;
+						SetAutoStatus(AUTOTEST_STEP_FINISH);
+						mainswitch = 0;
+						autotestflag = 0;
+						Send_Request(3,mainswitch);
+					}else{
+						if(*page == 1)
+						{
+							*page = 0;
+							Disp_AutoTest_Item(*page);
+						}
+						AutoTestInitAll();
+					}
+				}
+			}
+		}break;
+		default:break;
+	}
+}
+
 
 //自动测试
 void AutoTest_Process(void)
 {
-
+	uint8_t i;
+	uint16_t len;
+	uint8_t len1 =0;
 	Button_Page_Typedef Button_Page;
 	Disp_Coordinates_Typedef  Coordinates;
 	Send_Ord_Typedef Uart;
-	
+	Sort_TypeDef InputNum;
+	const uint8_t DISP_UnitMain[]=
+	{ 0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,3,3,2,2,2};
+	const uint8_t DISP_UnitSecond[]=
+	{ 6,6,3,2,6,6,2,6,2,2,6,6,6,2,2,5,4,5,4,2,6,6};
 	uint32_t keynum=0;
 	uint8_t key;
 //    uint8_t page=1;
@@ -1492,7 +1605,9 @@ void AutoTest_Process(void)
 //	pt=(uint32_t *)&SaveData.Main_Func;
 	Button_Page.index=0;
 	Button_Page.page=0;
-	Disp_AutoTest_Item();
+	Disp_AutoTest_Item(Button_Page.page);
+	LCD_DrawRect( 0, 158,479 , 158+77 , LCD_COLOR_TEST_MID ) ;
+	AutoTestInitAll();
 	Delay_Key();
  	while(GetSystemStatus()==SYS_STATUS_AUTOTEST)
 	{
@@ -1501,53 +1616,112 @@ void AutoTest_Process(void)
 			Key_Beep();
 			if(spintest == 1)
 			{
-				if(Button_Page.index>5)
+				if(Button_Page.index>20)
 					Button_Page.index=0;
 				else
 					Button_Page.index++;
-				Button_Page.page=0;
+//				Button_Page.page=0;
 			}else if(spintest == 2){
 				if(Button_Page.index<1)
-					Button_Page.index=6;
+					Button_Page.index=20;
 				else
 					Button_Page.index--;
-				Button_Page.page=0;
+//				Button_Page.page=0;
 			}
 			
 			spintest = 0;
 			Disp_Flag=1;
 		}
-		
+		if(SaveSIM.AutoTrigV != 0)
+		{
+			if(mainswitch == 0 && autotestflag == 0)
+			{
+				
+			}
+		}
 		if(Disp_Flag==1)
 		{
-			Disp_Flag=0;
-		
+			DispAutoTest_value(&Button_Page);
+			Disp_Flag=0;		
 		}
+		if(USART_RX_STA&0x8000)	   //判断是否接收完数据
+		{					   
+		//	len=USART_RX_STA&0x3f;//得到此次接收到的数据长度   前两位为状态位 所以要与去
+		//	printf("\r\n您发送的消息为:\r\n\r\n");
+//			DE485;
+			len1=USART_RX_STA&0x3f;
+			len = SerialRemoteHandleL(len1,USART_RX_BUF);
+			len1 =0;
+			memset(USART_RX_BUF,0,200);
+//			RE485;
+			
+		//	printf("\r\n\r\n");//插入换行
+			USART_RX_STA=0;			  //清零 虚拟寄存器		  为一下次采集做准备
+		}else{
+			if(/*mainswitch == 1 && */timer0_counter>50 && Disp_Flag == 0 && Resendcount == 0)//请求数据
+			{
+				sendcount ++;
+				Send_Request(6,0);
+				timer0_counter=0;
+			}
+		}
+		if(mainswitch == 0 && timer2_counter > 500)
+		{
+			Read_Temp();
+			timer2_counter = 0;
+		}
+//		Uart_Process();
+//		Send_Uart3((uint8_t *)READDATA);
+		Colour.black=LCD_COLOR_TEST_MID;
+//	sprintf((char *)DispBuf,"%2d",SaveData.Main_Func.Param.test);
+//	WriteString_16(210, 4, DispBuf,  0);
 		
-//		if(timer0_counter>0)//请求数据
-//		{
-//			switch(Uart_Send_Flag)
-//			{
-//				case 0:
-////					Send_Request();
-//					break;
-//				case 1:
-//					Send_Main_Ord();
-//					break;
-//				case 2:
-//					Send_Freq(&Uart);
-//					break;
-//				default:
-////					Send_Request();
-//					break;
-//			
-//			}
-//			Uart_Send_Flag=0;
-//			
-//			timer0_counter=0;
-//		
-//		
-//		}
+		if(timer1_counter > 10)
+		{
+			if(Resendcount > 0)
+			{
+				CMD_Resend(mswatch1st);
+				Resendcount--;
+			}else{
+				sendflag = 0;
+			}			
+			timer1_counter = 0;
+		}			
+
+//		WriteString_16(462,186,"W",0);
+//			Test_Dispvalue.Secondvalue.Dot=3;
+		Disp_Big_MainUnitAuto(Test_Dispvalue.Unit[0],DISP_UnitMain[SaveData.Main_Func.Param.test]);//显示单位
+//			Test_Dispvalue.Secondvalue.Dot=3;
+		Disp_Big_SecondUnitAuto(Test_Dispvalue.Unit[1],DISP_UnitSecond[SaveData.Main_Func.Param.test]);//副参数单位
+		Disp_AutoTestvalue(mainswitch);			//显示测量值
+		
+		
+		if(autotestflag == 1)//测试标志，处理自动测试流程和显示
+		{
+			AutoTimerDisp();
+			Hex_Format(autostepnum[currentStep]+1,0,2,1);
+			WriteString_16(210,4,DispBuf,1);
+			AutoTestHandle(&Button_Page.page);			
+		}
+		if(autoresflag == 1)//自动测试结果显示标志，每一步完成后刷新结果一次
+		{			
+			AutoTimerDisp();
+			autoresflag = 0;
+			Disp_Flag = 1;
+		}
+		if(autofinishflag == 1)//自动测试完成标志，延迟一段时间后发送初始化设置
+		{
+			if(autofinishdelay > 0)
+			{
+				autofinishdelay --;
+			}else{
+				AutoTestInit();
+				AutoTimerDisp();
+				WriteString_16(210,4,(uint8_t *)"  ",1);
+				autofinishflag = 0;
+			}
+		}
+		Disp_switch();
 		key=HW_KeyScsn();
 		if(key==0xff)
 		{
@@ -1564,16 +1738,53 @@ void AutoTest_Process(void)
 					
 					switch(Button_Page.index)
 					{
+//						case 0:
+//							Coordinates.xpos=83;
+//							Coordinates.ypos=230+20;
+//							Coordinates.lenth=60;
+//							InputNum = Disp_Set_TrigV(&Coordinates);
+//							SaveSIM.AutoTrigV = InputNum.Num;
+////							if(SaveSIM.AutoTrig == 0)
+////								SaveSIM.AutoTrig = 1;
+////							else
+////								SaveSIM.AutoTrig = 0;
+//						break;
 						case 0:
-
-								SetSystemStatus(SYS_STATUS_TEST);//
-
-								
-							break;
+							if(SaveSIM.AutoLoop == 0)
+								SaveSIM.AutoLoop = 1;
+							else
+								SaveSIM.AutoLoop = 0;
+						break;
 						default:
-							break;
-					
-					
+						break;
+//						case 3:
+//						case 7:
+//						case 11:
+//						case 15:
+//						case 19:
+//							Coordinates.xpos=83;
+//							Coordinates.ypos=230+20;
+//							Coordinates.lenth=60;
+//							InputNum = Disp_Set_AutoC(&Coordinates);
+//							SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMin = InputNum.Num;
+//							SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMinUnit = InputNum.Unit;
+//							AutoTestInit();
+//						break;
+//						default:
+//						break;
+//						case 4:
+//						case 8:
+//						case 12:
+//						case 16:
+//						case 20:
+//							Coordinates.xpos=83;
+//							Coordinates.ypos=230+20;
+//							Coordinates.lenth=60;
+//							InputNum = Disp_Set_AutoT(&Coordinates);
+//							SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].StartTime = InputNum.Num;
+//							AutoTestInit();
+//						break;
+//					
 					}
 
 				break;
@@ -1582,10 +1793,37 @@ void AutoTest_Process(void)
 
 					switch(Button_Page.index)
 					{
-						case 0:
-							SetSystemStatus(SYS_STATUS_SYSSET);
-								
-							break;
+//						case 0:
+//							if(SaveSIM.AutoLoop == 0)
+//								SaveSIM.AutoLoop = 1;
+//							else
+//								SaveSIM.AutoLoop = 0;
+//						break;
+						case 3:
+						case 7:
+						case 11:
+						case 15:
+						case 19:
+							Coordinates.xpos=83+80;
+							Coordinates.ypos=230+20;
+							Coordinates.lenth=60;
+							InputNum = Disp_Set_AutoC(&Coordinates);
+							SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMax = InputNum.Num;
+							SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMaxUnit = InputNum.Unit;
+							AutoTestInit();
+						break;
+						case 4:
+						case 8:
+						case 12:
+						case 16:
+						case 20:
+							Coordinates.xpos=83+80;
+							Coordinates.ypos=230+20;
+							Coordinates.lenth=60;
+							InputNum = Disp_Set_AutoT(&Coordinates);
+							SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].TestTime = InputNum.Num;
+							AutoTestInit();
+						break;
 						default:
 							break;
 					
@@ -1601,10 +1839,20 @@ void AutoTest_Process(void)
 						case 0:
 
 							break;
+						case 4:
+						case 8:
+						case 12:
+						case 16:
+						case 20:
+							Coordinates.xpos=83+80*2;
+							Coordinates.ypos=230+20;
+							Coordinates.lenth=60;
+							InputNum = Disp_Set_AutoT(&Coordinates);
+							SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].ComptTime = InputNum.Num;
+							AutoTestInit();
+						break;
 						default:
-							break;
-					
-					
+						break;
 					}	
 					
 				break;
@@ -1614,7 +1862,10 @@ void AutoTest_Process(void)
 					{
 						case 0:
 							if(Button_Page.page==0)				//SYS_STATUS_SYSSET
-							    
+							  Button_Page.page = 1;
+							else
+								Button_Page.page = 0;
+							Disp_AutoTest_Item(Button_Page.page);
 //								if(Button_Page.page==0)
 //								SetSystemStatus(SYS_STATUS_ITEMSET);
 							break;
@@ -1626,38 +1877,36 @@ void AutoTest_Process(void)
 				
 				break;
 				case Key_F5:
-					
-					switch(Button_Page.index)
+					if(mainswitch == 0)
 					{
-						case 0:
-//							if(Button_Page.page==0)
-//								Button_Page.page=1;
-//							else
-//								Button_Page.page=0;
-////							page=2;
-//							Disp_Button_TestSet(page);
-						break;
-						case 1:
-							if(Button_Page.page<1)
-								Button_Page.page++;
-							else
-								Button_Page.page=0;
-
-						
-						break;
-					
-					
+						for(i=0;i<10;i++)
+						{
+							AutoRes[i].Comp = NONE;
+							AutoRes[i].Current = 0;
+							AutoRes[i].Unit = 0;
+							AutoRes[i].Sign = 0;
+						}
+						Button_Page.page = 0;
+						Disp_AutoTest_Item(Button_Page.page);
+						mainswitch = 1;
+						autotestflag = 1;
+//						AutoTestInit();
+					}else{
+						autofinishflag = 1;
+						autofinishdelay = 50;
+						SetAutoStatus(AUTOTEST_STEP_FINISH);
+						mainswitch = 0;
+						autotestflag = 0;
 					}
-                    
-					
+					Send_Request(3,mainswitch);
 				break;
 				case Key_Disp:
 						
-                        SetSystemStatus(SYS_STATUS_TEST);
+					SetSystemStatus(SYS_STATUS_TEST);
 				break;
 				case Key_SETUP:
 						
-                        SetSystemStatus(SYS_STATUS_SETUPTEST);
+					SetSystemStatus(SYS_STATUS_SETUPTEST);
 				break;
 				case Key_FAST:
 					
@@ -1695,14 +1944,23 @@ void AutoTest_Process(void)
 //					Button_Page.page=0;
 //					
 //				break;
-//				case Key_UP:
-//					
-//					if(Button_Page.index<1)
-//						Button_Page.index=6;
-//					else
-//						Button_Page.index--;
-//					Button_Page.page=0;
-//				break;
+				case Key_UP://编码器按下
+				{
+					switch(Button_Page.index)
+					{
+						case 1:
+						case 5:
+						case 9:
+						case 13:
+						case 17:
+							SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].swtich =
+							!SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].swtich;
+							AutoTestInit();
+						break;
+						
+					}
+					Savetoeeprom();
+				}break;
 				case Key_NUM1:											
 				//break;
 				case Key_NUM2:
@@ -1726,42 +1984,67 @@ void AutoTest_Process(void)
 				case Key_DOT:					
 					switch(Button_Page.index)
 					{
-						case 1:
-							Coordinates.xpos=LIST1+88+16;
-							Coordinates.ypos=FIRSTLINE;
-							Coordinates.lenth=76;
-							SaveSIM.QuickV[0]=Disp_Set_Num(&Coordinates);
-							break;
 						case 2:
-							Coordinates.xpos=LIST1+88+16;
-							Coordinates.ypos=FIRSTLINE+SPACE1*1;
-							Coordinates.lenth=76;
-							SaveSIM.QuickV[1]=Disp_Set_Num(&Coordinates);
-							break;
-						case 3:
-							Coordinates.xpos=LIST1+88+16;
-							Coordinates.ypos=FIRSTLINE+SPACE1*2;
-							Coordinates.lenth=76;
-							SaveSIM.QuickV[2]=Disp_Set_Num(&Coordinates);
-							break;
-						case 4:
-							Coordinates.xpos=LIST2+88+16;
-							Coordinates.ypos=FIRSTLINE;
-							Coordinates.lenth=76;
-							SaveSIM.QuickV[3]=Disp_Set_Num(&Coordinates);
-							break;
-						case 5:
-							Coordinates.xpos=LIST2+88+16;
-							Coordinates.ypos=FIRSTLINE+SPACE1;
-							Coordinates.lenth=76;
-							SaveSIM.QuickV[4]=Disp_Set_Num(&Coordinates);
-							break;
 						case 6:
-							Coordinates.xpos=LIST2+88+16;
-							Coordinates.ypos=FIRSTLINE+SPACE1*2;
-							Coordinates.lenth=76;
-							SaveSIM.QuickV[5]=Disp_Set_Num(&Coordinates);
-							break;
+						case 10:
+						case 14:
+						case 18:
+							Coordinates.xpos=AUTOVOLX;
+							Coordinates.ypos=FIRSTLINE+SPACE1*(Button_Page.index/4+1);
+							Coordinates.lenth=75;
+							InputNum = Disp_Set_Num(&Coordinates);
+							SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].Vol = InputNum.Num;
+							AutoTestInit();
+						break;
+						case 3:
+						case 7:
+						case 11:
+						case 15:
+						case 19:
+							Coordinates.xpos=83+80*4;
+							Coordinates.ypos=230+20;
+							Coordinates.lenth=60;
+							InputNum = Disp_Set_AutoC(&Coordinates);
+							switch(setautoparaflag)
+							{
+								case 0:
+								case 1:
+									SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMin = InputNum.Num;
+									SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMinUnit = InputNum.Unit;
+								break;
+								case 2:
+								case 3:
+									SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMax = InputNum.Num;
+									SaveSIM.AutoSetPara[Button_Page.index/4+Button_Page.page*5].CurMaxUnit = InputNum.Unit;
+								break;
+							}														
+							AutoTestInit();
+						break;
+						case 4:
+						case 8:
+						case 12:
+						case 16:
+						case 20:
+							Coordinates.xpos=83+80*3;
+							Coordinates.ypos=230+20;
+							Coordinates.lenth=60;
+							InputNum = Disp_Set_AutoT(&Coordinates);
+							switch(setautoparaflag)
+							{
+								case 0:
+									SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].StartTime = InputNum.Num;
+								break;
+								case 1:
+									SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].TestTime = InputNum.Num;
+								break;
+								case 2:
+									SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].ComptTime = InputNum.Num;
+								break;
+							}
+							if(SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].TestTime < 5)
+								SaveSIM.AutoSetPara[Button_Page.index/5+Button_Page.page*5].TestTime = 5;
+							AutoTestInit();
+						break;
 						default:
 							break;					
 					
@@ -1780,7 +2063,7 @@ void AutoTest_Process(void)
 					
 				break;
 				case Key_TRIG:
-					
+					autoTimer = 50;
 				break;
 				default:
 					
@@ -5021,7 +5304,385 @@ Sort_TypeDef Input_compvalue(Disp_Coordinates_Typedef *Coordinates)
 		
 	return Sort_set;
 }
+
+//数字键输入显示
+Sort_TypeDef Disp_NumKeyboard_NTC(Disp_Coordinates_Typedef *Coordinates )
+{
+	double numconvert;
+	uint8_t While_flag=1;
+	uint8_t Disp_buff[10]={"         ",};
+	uint8_t key,i;
+	uint8_t dispflag=1;
+	uint8_t dot_num=0,dot_num1=0;
+	uint8_t page=0;
+	uint32_t keynum=0;
+	uint8_t key_count=0;
+//	uint32_t Num[6]={1,10,100,1e3,1e4,1e5};
+	Sort_TypeDef   Sort_set;
+	Sort_set.sign=0;
+	Sort_set.Dot=0;
+	Sort_set.Num=0;
+	Sort_set.Unit=0;
+	Sort_set.Num=0;
+//	for(i=0;i<6;i++)
+//	Disp_buff[i]=' ';
+	Disp_buff[7]=0;
 	
+	while(While_flag)
+	{
+		key=HW_KeyScsn();
+		if(key==0xff)
+		{
+			keynum=0;
+		}
+		else
+			keynum++;
+		if(keynum==5)
+		{
+			dispflag=1;
+			Key_Beep();
+			switch(key)
+			{
+				case Key_F1:
+					if(page==0)
+						Sort_set.Unit=1;
+					else
+						Sort_set.Unit=6;
+					While_flag=0;
+					if(key_count<5)
+					{
+
+					
+					}
+					Sort_set.Updata_flag=1;
+					setautoparaflag = 0;
+				break;
+				case Key_F2:
+					if(page==0)
+						Sort_set.Unit=1;
+					else
+						Sort_set.Unit=6;
+					While_flag=0;
+					if(key_count<5)
+					{
+
+					
+					}
+					Sort_set.Updata_flag=1;
+					setautoparaflag = 1;
+				break;
+				case Key_F3:
+					if(page==0)
+						Sort_set.Unit=1;
+					else
+						Sort_set.Unit=6;
+					While_flag=0;
+					if(key_count<5)
+					{
+
+					
+					}
+					Sort_set.Updata_flag=1;
+					setautoparaflag = 2;
+				break;
+				case Key_F4:
+	
+				break;
+				case Key_F5:
+					
+				break;
+				case Key_Disp:
+					
+					SetSystemStatus(SYS_STATUS_TEST);
+					While_flag=0;
+					Sort_set.Updata_flag=0;
+				break;
+				case Key_SETUP:
+					
+					While_flag=0;
+					Sort_set.Updata_flag=0;
+				SetSystemStatus(SYS_STATUS_SETUPTEST);
+				break;
+				case Key_FAST:
+					if(page==0)
+						Sort_set.Unit=1;
+					else
+						Sort_set.Unit=6;
+					While_flag=0;
+					if(key_count<5)
+					{
+//						if(dot_num==0)
+//						{
+//							if(key_count>0)
+//							{
+//								Disp_buff[key_count]='.';
+//								dot_num1=key_count;
+//								key_count++;
+//							
+//							
+//							}
+//							dot_num++;
+//						}
+					
+					}
+					Sort_set.Updata_flag=1;
+				break;
+				case Key_LEFT:
+					
+				break;
+				case Key_RIGHT:
+					
+				break;
+				case Key_UP:
+					
+				break;
+				case Key_DOWN:
+					
+				break;
+				case Key_NUM1:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='1';
+						
+						
+							
+						
+						key_count++;
+							
+					}
+				break;
+				case Key_NUM2:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='2';
+						key_count++;
+					}
+				break;
+				case Key_NUM3:
+					 
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='3';
+						key_count++;
+					}
+				break;
+				case Key_NUM4:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='4';
+						key_count++;
+					}
+					
+				break;
+				case Key_NUM5:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='5';
+						key_count++;
+					}
+				break;
+				case Key_NUM6:
+					 
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='6';
+						key_count++;
+					}
+				break;
+				case Key_NUM7:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='7';
+						key_count++;
+					}
+				break;
+				case Key_NUM8:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='8';
+						key_count++;
+					}
+				break;
+				case Key_NUM9:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='9';
+						key_count++;
+					}
+				break;
+				case Key_NUM0:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='0';
+						key_count++;
+					}
+				break;
+				case Key_DOT:
+					
+					if(key_count<NUM_LENTH&&key_count>0)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					}
+//					else 
+//					{
+//						if(Disp_buff[key_count]==0)
+//							Disp_buff[key_count]='-';
+//						else if(Disp_buff[key_count]=='-')
+//							Disp_buff[key_count]='+';
+//						else
+//							Disp_buff[key_count]='-';
+//						key_count++;
+//							
+//					
+//					
+//					
+//					
+//					}
+				break;
+				case Key_BACK:
+					
+					if(key_count>0)
+					{	key_count--;
+						Disp_buff[key_count]=' ';
+						if(dot_num1==key_count)
+						{
+							dot_num=0;
+							dot_num1=0;							
+						}
+					
+					}
+					else
+					{
+						if(Disp_buff[key_count]==0)
+								Disp_buff[key_count]='-';
+							else if(Disp_buff[key_count]=='-')
+								Disp_buff[key_count]='+';
+							else
+								Disp_buff[key_count]='-';
+							key_count++;
+					}
+				break;
+				case Key_LOCK:
+					
+				break;
+				case Key_BIAS:
+					
+				break;
+				case Key_REST:
+					
+				break;
+				case Key_TRIG:
+					
+				break;
+				default:
+					
+				break;
+					
+			}
+		
+		
+		}
+		if(dispflag)
+		{
+			dispflag=0;
+			LCD_DrawRect( Coordinates->xpos, Coordinates->ypos,Coordinates->xpos+Coordinates->lenth , Coordinates->ypos+16 , Red );
+			Colour.Fword=White;
+			Colour.black=Red;
+			WriteString_16(Coordinates->xpos, Coordinates->ypos, Disp_buff,  0);
+			//dispflag=0;
+		}
+	
+	}
+//	for(i=key_count;i<4;i++)
+//		Disp_buff[i]='0';
+	if(dot_num==0)
+	{
+		if(key_count>0)
+		{
+			Disp_buff[key_count]='.';
+			dot_num1=key_count;
+			key_count++;
+		}
+		dot_num++;
+		Disp_buff[key_count] = '0';
+	}
+	
+	numconvert = atof(Disp_buff);
+	Sort_set.Num = (int)(numconvert * 10);
+	
+//	for(i=0;i<4;i++)
+//	{
+//		if(Disp_buff[0]>='0'&&(Disp_buff[0]<='9'))
+//		{
+//			if(Disp_buff[i]>='0'&&(Disp_buff[i]<='9'))
+//			{
+//			
+//				if(dot_num1>i)
+//				{
+//					Sort_set.Num*=10;
+//					Sort_set.Num+=Disp_buff[i]-'0';
+//				
+//				}
+//				else
+//				{
+//					Sort_set.Num*=10;
+//					Sort_set.Num+=Disp_buff[i]-'0';				
+//					
+//				}
+//			}
+//			
+//			
+//			//Sort_set.Num+=(Disp_buff[key_count-1]-'0');
+//		
+//		
+//		}
+//	
+//	
+//	
+//	}
+	Sort_set.Dot=dot_num1;
+//	if(Disp_buff[0]>='0'&&(Disp_buff[0]<'9'))
+//		{
+//			if(Disp_buff[key_count-1]!='.')		
+//			{
+//				Sort_set.Num*=Num[key_count-dot_num-1];
+//				Sort_set.Num+=(Disp_buff[key_count-1]-'0');//*Num[key_count-dot_num-1];
+//				
+//			}				
+//			//*(Disp_buff[key_count-1]-'0'))+=Num[key_count-dot_num-1];
+//			else
+//			{
+//			
+//			}
+//		
+//		
+//		}
+//			
+//		else 
+//			;//(Disp_buff[key_count-1]-'0')*Sort_set.Num+=Num[key_count-dot_num-2];
+	return Sort_set;
+
+}
+
 //数字键输入显示
 Sort_TypeDef Disp_NumKeyboard_time(Disp_Coordinates_Typedef *Coordinates )
 {
@@ -5423,7 +6084,7 @@ Sort_TypeDef Disp_NumKeyboard_time(Disp_Coordinates_Typedef *Coordinates )
 }
 
 //数字键输入显示
-Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Coordinates )
+Sort_TypeDef Disp_NumKeyboard_SetTV(Disp_Coordinates_Typedef *Coordinates )
 {
 	uint8_t While_flag=1;
 	uint8_t Disp_buff[10]={"         ",};
@@ -5460,10 +6121,41 @@ Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Coordinates )
 			{
 				case Key_F1:
 					
+					
+				break;
+				case Key_F2:
+					
+					
+				break;
+				case Key_F3:
+//					
 //					if(page==0)
-//						Sort_set.Unit=0;
+//						Sort_set.Unit=2;
 //					else
-//						Sort_set.Unit=5;
+//						Sort_set.Unit=8;
+//					While_flag=0;
+//					if(key_count<NUM_LENTH)
+//					{
+//						if(dot_num==0)
+//						{
+//							if(key_count>0)
+//							{
+//								Disp_buff[key_count]='.';
+//								dot_num1=key_count;
+//								key_count++;
+//							}
+//							dot_num++;
+//						}
+//					
+//					}
+//					Sort_set.Updata_flag=1;
+				break;
+				case Key_F4:
+					
+//					if(page==0)
+//						Sort_set.Unit=3;
+//					else
+//						Sort_set.Unit=7;
 //					While_flag=0;
 //					if(key_count<NUM_LENTH)
 //					{
@@ -5481,8 +6173,9 @@ Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Coordinates )
 //						}
 //					
 //					}
-//					
 //					Sort_set.Updata_flag=1;
+				break;
+				case Key_F5:
 					if(page==0)
 						Sort_set.Unit=1;
 					else
@@ -5505,66 +6198,6 @@ Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Coordinates )
 					
 					}
 					Sort_set.Updata_flag=1;
-					
-				break;
-				case Key_F2:
-					
-					
-				break;
-				case Key_F3:
-					
-					if(page==0)
-						Sort_set.Unit=2;
-					else
-						Sort_set.Unit=8;
-					While_flag=0;
-					if(key_count<NUM_LENTH)
-					{
-						if(dot_num==0)
-						{
-							if(key_count>0)
-							{
-								Disp_buff[key_count]='.';
-								dot_num1=key_count;
-								key_count++;
-							}
-							dot_num++;
-						}
-					
-					}
-					Sort_set.Updata_flag=1;
-				break;
-				case Key_F4:
-					
-					if(page==0)
-						Sort_set.Unit=3;
-					else
-						Sort_set.Unit=7;
-					While_flag=0;
-					if(key_count<NUM_LENTH)
-					{
-						if(dot_num==0)
-						{
-							if(key_count>0)
-							{
-								Disp_buff[key_count]='.';
-								dot_num1=key_count;
-								key_count++;
-							
-							
-							}
-							dot_num++;
-						}
-					
-					}
-					Sort_set.Updata_flag=1;
-				break;
-				case Key_F5:
-					
-					if(page==0)
-						page=1;
-					else
-					page=0;
 				break;
 				case Key_Disp:
 					
@@ -5579,7 +6212,7 @@ Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Coordinates )
 				SetSystemStatus(SYS_STATUS_SETUPTEST);
 				break;
 				case Key_FAST:
-					
+				
 				break;
 				case Key_LEFT:
 					
@@ -5822,11 +6455,795 @@ Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Coordinates )
 
 }
 
+
+//数字键输入显示
+Sort_TypeDef Disp_NumKeyboard_Set(Disp_Coordinates_Typedef *Coordinates )
+{
+	uint8_t While_flag=1;
+	uint8_t Disp_buff[10]={"         ",};
+	uint8_t key,i;
+	uint8_t dispflag=1;
+	uint8_t dot_num=0,dot_num1=0;
+	uint8_t page=0;
+	uint32_t keynum=0;
+	uint8_t key_count=0;
+//	uint32_t Num[6]={1,10,100,1e3,1e4,1e5};
+	Sort_TypeDef   Sort_set;
+	Sort_set.Dot=0;
+	Sort_set.Num=0;
+	Sort_set.Unit=0;
+	Sort_set.Num=0;
+//	for(i=0;i<6;i++)
+//	Disp_buff[i]=' ';
+	Disp_buff[7]=0;
+	
+	while(While_flag)
+	{
+		key=HW_KeyScsn();
+		if(key==0xff)
+		{
+			keynum=0;
+		}
+		else
+			keynum++;
+		if(keynum==5)
+		{
+			dispflag=1;
+			Key_Beep();
+			switch(key)
+			{
+				case Key_F1:
+					
+//					if(page==0)
+//						Sort_set.Unit=0;
+//					else
+//						Sort_set.Unit=5;
+//					While_flag=0;
+//					if(key_count<NUM_LENTH)
+//					{
+//						if(dot_num==0)
+//						{
+//							if(key_count>0)
+//							{
+//								Disp_buff[key_count]='.';
+//								dot_num1=key_count;
+//								key_count++;
+//							
+//							
+//							}
+//							dot_num++;
+//						}
+//					
+//					}
+//					
+//					Sort_set.Updata_flag=1;
+					if(page==0)
+						Sort_set.Unit=1;
+					else
+						Sort_set.Unit=6;
+					While_flag=0;
+					if(key_count<NUM_LENTH)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;
+					
+				break;
+				case Key_F2:
+					
+					
+				break;
+				case Key_F3:
+					
+					if(page==0)
+						Sort_set.Unit=2;
+					else
+						Sort_set.Unit=8;
+					While_flag=0;
+					if(key_count<NUM_LENTH)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;
+				break;
+				case Key_F4:
+					
+					if(page==0)
+						Sort_set.Unit=3;
+					else
+						Sort_set.Unit=7;
+					While_flag=0;
+					if(key_count<NUM_LENTH)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;
+				break;
+				case Key_F5:
+					if(page==0)
+						Sort_set.Unit=1;
+					else
+						Sort_set.Unit=6;
+					While_flag=0;
+					if(key_count<NUM_LENTH)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;
+				break;
+				case Key_Disp:
+					
+					SetSystemStatus(SYS_STATUS_TEST);
+					While_flag=0;
+					Sort_set.Updata_flag=0;
+				break;
+				case Key_SETUP:
+					
+					While_flag=0;
+					Sort_set.Updata_flag=0;
+				SetSystemStatus(SYS_STATUS_SETUPTEST);
+				break;
+				case Key_FAST:
+				
+				break;
+				case Key_LEFT:
+					
+				break;
+				case Key_RIGHT:
+					
+				break;
+				case Key_UP:
+					
+				break;
+				case Key_DOWN:
+					
+				break;
+				case Key_NUM1:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='1';
+						
+						
+							
+						
+						key_count++;
+							
+					}
+				break;
+				case Key_NUM2:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='2';
+						key_count++;
+					}
+				break;
+				case Key_NUM3:
+					 
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='3';
+						key_count++;
+					}
+				break;
+				case Key_NUM4:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='4';
+						key_count++;
+					}
+					
+				break;
+				case Key_NUM5:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='5';
+						key_count++;
+					}
+				break;
+				case Key_NUM6:
+					 
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='6';
+						key_count++;
+					}
+				break;
+				case Key_NUM7:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='7';
+						key_count++;
+					}
+				break;
+				case Key_NUM8:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='8';
+						key_count++;
+					}
+				break;
+				case Key_NUM9:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='9';
+						key_count++;
+					}
+				break;
+				case Key_NUM0:
+					
+					if(key_count<NUM_LENTH)
+					{
+						Disp_buff[key_count]='0';
+						key_count++;
+					}
+				break;
+				case Key_DOT:
+					
+					if(key_count<NUM_LENTH&&key_count>0)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					}
+//					else 
+//					{
+//						if(Disp_buff[key_count]==0)
+//							Disp_buff[key_count]='-';
+//						else if(Disp_buff[key_count]=='-')
+//							Disp_buff[key_count]='+';
+//						else
+//							Disp_buff[key_count]='-';
+//						key_count++;
+//							
+//					
+//					
+//					
+//					
+//					}
+				break;
+				case Key_BACK:
+					
+					if(key_count>0)
+					{	key_count--;
+						Disp_buff[key_count]=' ';
+						if(dot_num1==key_count)
+						{
+							dot_num=0;
+							dot_num1=0;							
+						}
+					
+					}
+					else
+					{
+						if(Disp_buff[key_count]==0)
+								Disp_buff[key_count]='-';
+							else if(Disp_buff[key_count]=='-')
+								Disp_buff[key_count]='+';
+							else
+								Disp_buff[key_count]='-';
+							key_count++;
+					}
+				break;
+				case Key_LOCK:
+					
+				break;
+				case Key_BIAS:
+					
+				break;
+				case Key_REST:
+					
+				break;
+				case Key_TRIG:
+					
+				break;
+				default:
+					
+				break;
+					
+			}
+		
+		
+		}
+		if(dispflag)
+		{
+			dispflag=0;
+			LCD_DrawRect( Coordinates->xpos, Coordinates->ypos,Coordinates->xpos+Coordinates->lenth+5 , Coordinates->ypos+16 , Red );
+			Colour.Fword=White;
+			Colour.black=Red;
+			WriteString_16(Coordinates->xpos, Coordinates->ypos, Disp_buff,  0);
+			//dispflag=0;
+		}
+	
+	}
+	for(i=key_count;i<NUM_LENTH;i++)
+		Disp_buff[i]='0';
+	for(i=0;i<NUM_LENTH;i++)
+	{
+		if(Disp_buff[0]>='0'&&(Disp_buff[0]<='9'))
+		{
+			if(Disp_buff[i]>='0'&&(Disp_buff[i]<='9'))
+			{
+			
+				if(dot_num1>i)
+				{
+					Sort_set.Num*=10;
+					Sort_set.Num+=Disp_buff[i]-'0';
+				
+				}
+				else
+				{
+					Sort_set.Num*=10;
+					Sort_set.Num+=Disp_buff[i]-'0';				
+				
+				}
+			}
+			
+			
+			//Sort_set.Num+=(Disp_buff[key_count-1]-'0');
+		
+		
+		}
+	
+	
+	
+	}
+	Sort_set.Dot=dot_num1;
+//	if(Disp_buff[0]>='0'&&(Disp_buff[0]<'9'))
+//		{
+//			if(Disp_buff[key_count-1]!='.')		
+//			{
+//				Sort_set.Num*=Num[key_count-dot_num-1];
+//				Sort_set.Num+=(Disp_buff[key_count-1]-'0');//*Num[key_count-dot_num-1];
+//				
+//			}				
+//			//*(Disp_buff[key_count-1]-'0'))+=Num[key_count-dot_num-1];
+//			else
+//			{
+//			
+//			}
+//		
+//		
+//		}
+//			
+//		else 
+//			;//(Disp_buff[key_count-1]-'0')*Sort_set.Num+=Num[key_count-dot_num-2];
+	return Sort_set;
+
+}
+
+//数字键输入显示
+Sort_TypeDef Disp_NumKeyboard_SetAutoC(Disp_Coordinates_Typedef *Coordinates )
+{
+	uint8_t While_flag=1;
+	uint8_t Disp_buff[10]={"         ",};
+	uint8_t key,i;
+	uint8_t dispflag=1;
+	uint8_t dot_num=0,dot_num1=0;
+	uint8_t page=0;
+	uint32_t keynum=0;
+	uint8_t key_count=0;
+//	uint32_t Num[6]={1,10,100,1e3,1e4,1e5};
+	Sort_TypeDef   Sort_set;
+	Sort_set.Dot=0;
+	Sort_set.Num=0;
+	Sort_set.Unit=0;
+	Sort_set.Num=0;
+//	for(i=0;i<6;i++)
+//	Disp_buff[i]=' ';
+	Disp_buff[7]=0;
+	
+	while(While_flag)
+	{
+		key=HW_KeyScsn();
+		if(key==0xff)
+		{
+			keynum=0;
+		}
+		else
+			keynum++;
+		if(keynum==5)
+		{
+			dispflag=1;
+			Key_Beep();
+			switch(key)
+			{
+				case Key_F1:
+					Sort_set.Unit=0;
+					While_flag=0;
+					if(key_count<5)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;
+					setautoparaflag = 0;
+				break;
+				case Key_F2:
+					Sort_set.Unit=1;
+					While_flag=0;
+					if(key_count<5)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;		
+					setautoparaflag = 1;
+				break;
+				case Key_F3:
+					Sort_set.Unit=0;
+					While_flag=0;
+					if(key_count<5)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;
+					setautoparaflag = 2;
+				break;
+				case Key_F4:
+					Sort_set.Unit=1;
+					While_flag=0;
+					if(key_count<5)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					
+					}
+					Sort_set.Updata_flag=1;
+					setautoparaflag = 3;
+				break;
+				case Key_F5:					
+					
+				break;
+				case Key_Disp:
+					
+					SetSystemStatus(SYS_STATUS_TEST);
+					While_flag=0;
+					Sort_set.Updata_flag=0;
+				break;
+				case Key_SETUP:
+					
+					While_flag=0;
+					Sort_set.Updata_flag=0;
+				SetSystemStatus(SYS_STATUS_SETUPTEST);
+				break;
+				case Key_FAST:
+				
+				break;
+				case Key_LEFT:
+					
+				break;
+				case Key_RIGHT:
+					
+				break;
+				case Key_UP:
+					
+				break;
+				case Key_DOWN:
+					
+				break;
+				case Key_NUM1:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='1';
+						
+						
+							
+						
+						key_count++;
+							
+					}
+				break;
+				case Key_NUM2:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='2';
+						key_count++;
+					}
+				break;
+				case Key_NUM3:
+					 
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='3';
+						key_count++;
+					}
+				break;
+				case Key_NUM4:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='4';
+						key_count++;
+					}
+					
+				break;
+				case Key_NUM5:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='5';
+						key_count++;
+					}
+				break;
+				case Key_NUM6:
+					 
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='6';
+						key_count++;
+					}
+				break;
+				case Key_NUM7:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='7';
+						key_count++;
+					}
+				break;
+				case Key_NUM8:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='8';
+						key_count++;
+					}
+				break;
+				case Key_NUM9:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='9';
+						key_count++;
+					}
+				break;
+				case Key_NUM0:
+					
+					if(key_count<5)
+					{
+						Disp_buff[key_count]='0';
+						key_count++;
+					}
+				break;
+				case Key_DOT:
+					
+					if(key_count<5&&key_count>0)
+					{
+						if(dot_num==0)
+						{
+							if(key_count>0)
+							{
+								Disp_buff[key_count]='.';
+								dot_num1=key_count;
+								key_count++;
+							
+							
+							}
+							dot_num++;
+						}
+					}
+				break;
+				case Key_BACK:
+					
+					if(key_count>0)
+					{	key_count--;
+						Disp_buff[key_count]=' ';
+						if(dot_num1==key_count)
+						{
+							dot_num=0;
+							dot_num1=0;							
+						}
+					
+					}
+					else
+					{
+						if(Disp_buff[key_count]==0)
+								Disp_buff[key_count]='-';
+							else if(Disp_buff[key_count]=='-')
+								Disp_buff[key_count]='+';
+							else
+								Disp_buff[key_count]='-';
+							key_count++;
+					}
+				break;
+				case Key_LOCK:
+					
+				break;
+				case Key_BIAS:
+					
+				break;
+				case Key_REST:
+					
+				break;
+				case Key_TRIG:
+					
+				break;
+				default:
+					
+				break;
+					
+			}
+		
+		
+		}
+		if(dispflag)
+		{
+			dispflag=0;
+			LCD_DrawRect( Coordinates->xpos, Coordinates->ypos,Coordinates->xpos+Coordinates->lenth+5 , Coordinates->ypos+16 , Red );
+			Colour.Fword=White;
+			Colour.black=Red;
+			WriteString_16(Coordinates->xpos, Coordinates->ypos, Disp_buff,  0);
+			//dispflag=0;
+		}
+	
+	}
+	for(i=key_count;i<5;i++)
+		Disp_buff[i]='0';
+	for(i=0;i<5;i++)
+	{
+		if(Disp_buff[0]>='0'&&(Disp_buff[0]<='9'))
+		{
+			if(Disp_buff[i]>='0'&&(Disp_buff[i]<='9'))
+			{
+			
+				if(dot_num1>i)
+				{
+					Sort_set.Num*=10;
+					Sort_set.Num+=Disp_buff[i]-'0';
+				
+				}
+				else
+				{
+					Sort_set.Num*=10;
+					Sort_set.Num+=Disp_buff[i]-'0';				
+				
+				}
+			}
+			
+			
+		
+		
+		}
+	
+	
+	
+	}
+	Sort_set.Dot=dot_num1;
+	return Sort_set;
+
+}
+
 Sort_TypeDef Disp_Set_Num(Disp_Coordinates_Typedef *Coordinates)
 {
 	Sort_TypeDef Sort_num,Sort_num1;
 	Disp_button_Num_V();
 	Sort_num=Disp_NumKeyboard_Set(Coordinates);
+	Sort_num1=Time_Set_Cov(&Sort_num);
+	if(Sort_num1.Updata_flag==0)
+	{
+		Sort_num1.Dot=0;
+		Sort_num1.Num=0;
+		Sort_num1.Unit=0;
+	
+	}
+		
+	return Sort_num1;
+
+}
+
+Sort_TypeDef Disp_Set_TrigV(Disp_Coordinates_Typedef *Coordinates)
+{
+	Sort_TypeDef Sort_num,Sort_num1;
+	Disp_button_Num_AutoV();
+	Sort_num=Disp_NumKeyboard_SetTV(Coordinates);
 	Sort_num1=Time_Set_Cov(&Sort_num);
 	if(Sort_num1.Updata_flag==0)
 	{
@@ -5862,6 +7279,19 @@ Sort_TypeDef Disp_Set_C(Disp_Coordinates_Typedef *Coordinates)
 
 }
 
+Sort_TypeDef Disp_Set_AutoC(Disp_Coordinates_Typedef *Coordinates)
+{
+	Sort_TypeDef Sort_num,Sort_num1;
+	Disp_button_Num_AutoUnit();
+	Sort_num=Disp_NumKeyboard_SetAutoC(Coordinates);
+	if(Sort_num.Dot == 2)
+		Sort_num.Num*=10;
+	else if(Sort_num.Dot >2 && Sort_num.Unit == 1)
+		Sort_num.Num = MaxCurrent[SaveSIM.Version];	
+	return Sort_num;
+
+}
+
 Sort_TypeDef Disp_Set_T(Disp_Coordinates_Typedef *Coordinates)
 {
 	Sort_TypeDef Sort_num,Sort_num1;
@@ -5880,6 +7310,33 @@ Sort_TypeDef Disp_Set_T(Disp_Coordinates_Typedef *Coordinates)
 		Sort_num1.Unit=0;
 	
 	}
+		
+	return Sort_num1;
+
+}
+
+Sort_TypeDef Disp_Set_AutoT(Disp_Coordinates_Typedef *Coordinates)
+{
+	Sort_TypeDef Sort_num,Sort_num1;
+	Disp_button_Num_AutoTUnit();
+	Sort_num=Disp_NumKeyboard_NTC(Coordinates);
+//	Sort_num1=Time_Set_Cov(&Sort_num);
+	Sort_num1.Num = Sort_num.Num;
+	if(Sort_num1.Num>1000)
+	{
+		Sort_num1.Num = 1000;
+	}
+	if(Sort_num1.Updata_flag==0)
+	{
+		Sort_num1.Dot=0;
+		Sort_num1.Num=0;
+		Sort_num1.Unit=0;
+	
+	}
+//	if(Sort_num1.Num>200)
+//	{
+//		Sort_num1.Num = 200;
+//	}
 		
 	return Sort_num1;
 

@@ -28,6 +28,7 @@ volatile uint32_t timer0_counter = 0;
 volatile uint32_t timer1_counter = 0;
 volatile uint32_t timer2_counter = 0;
 volatile uint32_t timer3_counter = 0;
+volatile uint32_t autotime_counter = 0;
 extern void MODS_Poll(void);
 extern void EncodeScan();
 extern uint32_t Tick_10ms;
@@ -122,8 +123,17 @@ void TIMER0_IRQHandler (void)
 //		}
 		timer1_counter++;
 		count1ms = 0;
+		
 	}else{
 		count1ms++;
+	}
+	if(autotime_counter >= 100)
+	{
+		autotime_counter = 0;
+		if(autoTimer > 0)
+			autoTimer --;
+	}else{
+		autotime_counter++;
 	}
 //	timer3_counter++;
 //	EncoderHandler();

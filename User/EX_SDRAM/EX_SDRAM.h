@@ -27,7 +27,7 @@
 #define LCD_COLOR_MAGENTA        0xFF00FF	 //洋红色
 #define LCD_COLOR_GREEN          0x00FF00
 #define LCD_COLOR_CYAN           0x00FFFF	//蓝绿色
-#define LCD_COLOR_YELLOW         0xFFFF00
+#define LCD_COLOR_YELLOW         0x00FFFF
 #define SDRAM_SIZE               0x2000000	// 512Mbit
 #define	LCD_COLOR_TEST_MID  	 0x653434
 #define	LCD_COLOR_TEST_BACK 	 0X500050//0xb4007d//
@@ -35,8 +35,8 @@
 #define	LCD_COLOR_TEST_LINE      0X694368		//线条颜色
 #define	LCD_COLOR_TEST_BAR       0x352F3
 #define	LCD_COLOR_SELECT       	LCD_COLOR_BLUE  //被选中的颜色
-#define	LCD_COLOR_LOGO       	0x352F3  
-
+#define	LCD_COLOR_LOGO       		0x352F3  
+#define	LCD_COLOR_AUTO_HLT			0xFFCC33
 #elif defined SDRAM_CONFIG_32BIT	 //
 /* LCD color */
 #define White          0xFFFFFF

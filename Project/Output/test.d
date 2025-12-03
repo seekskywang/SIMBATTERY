@@ -30,3 +30,4 @@
 .\output\test.o: ..\Libraries\Drivers\include\lpc177x_8x_rtc.h
 .\output\test.o: ..\Libraries\Drivers\include\open.h
 .\output\test.o: ..\Libraries\Drivers\include\lpc177x_8x_gpio.h
+.\output\test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h

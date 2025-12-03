@@ -29,6 +29,9 @@ uint8_t Comp_flag;
 uint8_t debug_over;
 uint8_t Rtc_intflag;
 uint8_t mainswitch;
+uint8_t autotestflag;
+uint8_t autoresflag;
+uint8_t autofinishflag;
 uint8_t Irange = 0;
 uint8_t Prange = 0;
 uint8_t overflag = 0;
@@ -44,7 +47,7 @@ uint8_t g_mods_timeout;
 uint8_t LOW_I,H_L,SWITCH_A; 
 
 float LVL_DA;
-
+ResAuto_TypeDef AutoRes[10];
 //uint32_t MenuIndex;//待机菜单项
 //uint32_t MenuSelect;//菜单选择项
 //
@@ -69,8 +72,9 @@ unsigned long Count_buff[12];
 unsigned long MenuIndex;//待机菜单项
 unsigned long MenuSelect;//菜单选择项
 //
- unsigned long SystemStatus;//系统状态
+unsigned long SystemStatus;//系统状态
 unsigned long SystemMessage;//系统信息
+unsigned long AutoStatus;//系统状态
 Disp_Coordinates_Typedef Disp_Coordinates;
 uint8_t DispBuf[12];
 uint8_t Usb_Open_flag;
@@ -99,6 +103,7 @@ void InitGlobalValue(void)
 {
 	uint16_t len;
 	uint8_t * buf;
+	uint8_t i;
 						 
 	buf=(uint8_t *)&SaveData;//数据首地址
 	len=sizeof(SaveData_Typedef);
@@ -115,6 +120,11 @@ void InitGlobalValue(void)
 		buf++;
 	}
 	SaveData.Limit_ScanValue.fun=0;
+	for(i=0;i<10;i++)
+	{
+		if(SaveSIM.AutoSetPara[i].TestTime < 5)
+			SaveSIM.AutoSetPara[i].TestTime = 5;
+	}
 	//F_Password=FALSE;//密码有效标志	
 }
 

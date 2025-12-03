@@ -261,7 +261,7 @@ void LCD_SetPoint(uint16_t Xpos,uint16_t Ypos,uint32_t color)
 {
 	unsigned long *pDst = (unsigned long *)LCD_VRAM_BASE_ADDR;
     unsigned long value;
-	if( Xpos >= C_GLCD_H_SIZE || Ypos >= C_GLCD_V_SIZE )
+ 	if( Xpos >= C_GLCD_H_SIZE || Ypos >= C_GLCD_V_SIZE )
 	{
 		return;
 	}

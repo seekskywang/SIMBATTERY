@@ -82,6 +82,61 @@ const uint8_t Test_Setitem_E[][9+1]=
 	
 };
 
+const uint8_t Auto_Comp_Item[][6+1]=
+{
+	"NONE",
+	"PASS",
+	"FAIL",
+};
+
+const uint8_t Auto_SW_Item[][6+1]=
+{
+	"OFF",
+	"ON ",
+};
+
+const uint8_t Auto_C_Button_Item[][2][9]=
+{
+	{"电流下限",
+	 "电流上限",},
+	
+	{"C Min",
+	 "C Max",},
+};
+
+const uint8_t Auto_CurUnit_Item[][6+1]=
+{
+	"m",
+	"A",
+};
+
+const uint8_t Auto_Time_Button_Item[][3][9]=
+{
+	{"启动时间",
+	 "测试时间",
+	 "稳定时间",},
+	
+	{"STATIME",
+	 "TESTTIME",
+	 "STBTIME",},
+};
+
+const uint8_t Auto_Set_Button_Item[][2][9]=
+{
+	{"自动",
+	 "循环",},
+	
+	{"Auto",
+	 "Loop",},
+};
+
+const uint8_t Auto_CurSign_Item[][6+1]=
+{
+	" ",
+	"-",
+	"+"
+};
+
 const uint8_t Test_Setitem[][14+1]=
 {
 	{"电压设定  :"},
@@ -794,7 +849,7 @@ const uint8_t	Auto_Test_Lable[][5][10]=
 		{"选择"},
 		{"设置电压"},
 		{"测量电流"},
-		{"时间"},
+		{"  时间"},
 		{"判断"},
 	},
 	{
@@ -1765,6 +1820,18 @@ void Disp_button_Num_V(void)
 
 }
 
+void Disp_button_Num_AutoV(void)
+	
+{
+	Disp_Fastbutton();
+	
+	Colour.black=LCD_COLOR_TEST_BUTON;
+	Colour.Fword=White;
+	WriteString_16(84+80*4, 271-30, "V",  0);
+
+
+}
+
 void Disp_button_Num_A(void)
 	
 {
@@ -1774,6 +1841,39 @@ void Disp_button_Num_A(void)
 	Colour.Fword=White;
 	WriteString_16(84, 271-30, "A",  0);
 
+
+}
+
+void Disp_button_Num_AutoUnit(void)
+	
+{
+	Disp_Fastbutton();
+	
+	Colour.black=LCD_COLOR_TEST_BUTON;
+	Colour.Fword=White;
+	WriteString_16(84+80*0, 271-40, "电流下限",  0);
+	WriteString_16(84+80*0+20, 271-20, "mA",  0);
+	WriteString_16(84+80*1, 271-40, "电流下限",  0);
+	WriteString_16(84+80*1+20, 271-20, " A",  0);
+	WriteString_16(84+80*2, 271-40, "电流上限",  0);
+	WriteString_16(84+80*2+20, 271-20, "mA",  0);
+	WriteString_16(84+80*3, 271-40, "电流上限",  0);
+	WriteString_16(84+80*3+20, 271-20, " A",  0);
+
+}
+void Disp_button_Num_AutoTUnit(void)
+	
+{
+	Disp_Fastbutton();
+	
+	Colour.black=LCD_COLOR_TEST_BUTON;
+	Colour.Fword=White;
+	WriteString_16(84+80*0, 271-40, "启动时间",  0);
+	WriteString_16(84+80*0+20, 271-20, "s",  0);
+	WriteString_16(84+80*1, 271-40, "测试时间",  0);
+	WriteString_16(84+80*1+20, 271-20, "s",  0);
+	WriteString_16(84+80*2, 271-40, "稳定时间",  0);
+	WriteString_16(84+80*2+20, 271-20, "s",  0);
 
 }
 
@@ -2099,13 +2199,13 @@ void Disp_Button_TestSet(uint32_t value)
 		{
 			WriteString_16(83, 271-29, "MEADISP",  0);
 			WriteString_16(83+80, 271-29, "SYSSET",  0);
-//			WriteString_16(83+80+80, 271-29, "LMTSET",  0);
+			WriteString_16(83+80+80, 271-29, "AutoTest",  0);
 //			WriteString_16(83+80+80+80, 271-29, "SYSSET",  0);
 			
 		}else if(SaveSIM.lang == 0){
 			WriteString_16(83, 271-29, "测量显示",  0);
 			WriteString_16(83+80, 271-29, "系统设置",  0);
-//			WriteString_16(83+80+80, 271-29, "极限设置",  0);
+			WriteString_16(83+80+80, 271-29, "自动测试",  0);
 //			WriteString_16(83+80+80+80, 271-29, "系统设置",  0);
 		}
 		
@@ -2598,11 +2698,12 @@ static  void  Dis_Dot(void)
 }
 
 //自动测试页面
-void Disp_AutoTest_Item(void)
+void Disp_AutoTest_Item(u8 page)
 {
 	uint32_t i;
 	
 	LCD_DrawRect( 0, 0, 168, 22 , LCD_COLOR_TEST_BAR);
+//	LCD_DrawRect( 0, 158,479 , 158+77 , LCD_COLOR_TEST_MID ) ;
 //	Disp_TopBar_Color();
 	Disp_Fastbutton();//显示快速按键
 	Colour.Fword=White;
@@ -2622,6 +2723,8 @@ void Disp_AutoTest_Item(void)
 		}else{
 			WriteString_16(20+i*80, FIRSTLINE, Auto_Test_Lable[SaveSIM.lang][i],  0);
 		}
+		Hex_Format(i+1+page*5,0,2,1);
+		WriteString_16(AUTOSWX-30,FIRSTLINE+SPACE1*(i+1),DispBuf,1);
 	}
 }
 
@@ -3430,6 +3533,467 @@ void Disp_Test_value(Button_Page_Typedef* Button_Page)
 	}
 
 }
+
+//显示自动测试参数
+void DispAutoTest_value(Button_Page_Typedef* Button_Page)
+{
+	uint32_t i;
+	uint32_t Black_Select;
+	
+	Black_Select=(Button_Page->index==1)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	if(SaveSIM.AutoSetPara[0+Button_Page->page*5].swtich == 0)
+	{
+		Colour.Fword = LCD_COLOR_GREY;
+	}else{
+		Colour.Fword = LCD_COLOR_YELLOW;
+	}
+	LCD_DrawRect( AUTOSWX,FIRSTLINE-2+SPACE1*(0+1),AUTOSWX+30 ,
+	FIRSTLINE+SPACE1*(0+2)-4 , Colour.black ) ;
+	WriteString_16(AUTOSWX,FIRSTLINE+SPACE1*(0+1), 
+	Auto_SW_Item[SaveSIM.AutoSetPara[0+Button_Page->page*5].swtich],  1);
+	
+	Black_Select=(Button_Page->index==2)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOVOLX,FIRSTLINE-2+SPACE1*(0+1),AUTOVOLX+80 ,
+	FIRSTLINE+SPACE1*(0+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[0+Button_Page->page*5].Vol,3,5,0);
+	WriteString_16(AUTOVOLX,FIRSTLINE+SPACE1*(0+1), DispBuf,  1);
+	WriteString_16(AUTOVOLX+70, FIRSTLINE+SPACE1*1, "V",  1);
+	
+	Black_Select=(Button_Page->index==3)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+		
+	LCD_DrawRect(AUTOCURX,FIRSTLINE-2+SPACE1*(0+1),AUTOCURX+80 ,
+	FIRSTLINE+SPACE1*(0+2)-4 , Colour.black ) ;
+	Hex_Format(AutoRes[0+Button_Page->page*5].Current,3,5,0);
+	WriteString_16(AUTOCURX,FIRSTLINE+SPACE1*(0+1), DispBuf,  1);
+	WriteString_16(AUTOCURX+70, FIRSTLINE+SPACE1*1, "A",  1);
+	
+	Colour.black=LCD_COLOR_TEST_BACK;
+	WriteString_16(AUTOCURX-10, FIRSTLINE+SPACE1*1,
+	Auto_CurSign_Item[AutoRes[0+Button_Page->page*5].Sign],  1);
+	
+	Black_Select=(Button_Page->index==4)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOTIMEX,FIRSTLINE-2+SPACE1*(0+1),AUTOTIMEX+60,
+	FIRSTLINE+SPACE1*(0+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[0+Button_Page->page*5].TestTime,1,3,0);
+	WriteString_16(AUTOTIMEX,FIRSTLINE+SPACE1*(0+1), DispBuf,  1);
+	WriteString_16(AUTOTIMEX+50, FIRSTLINE+SPACE1*1, "s",  1);
+
+	Black_Select=(Button_Page->index==5)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	if(SaveSIM.AutoSetPara[1+Button_Page->page*5].swtich == 0)
+	{
+		Colour.Fword = LCD_COLOR_GREY;
+	}else{
+		Colour.Fword = LCD_COLOR_YELLOW;
+	}
+	LCD_DrawRect( AUTOSWX,FIRSTLINE-2+SPACE1*(1+1),AUTOSWX+30 ,
+	FIRSTLINE+SPACE1*(1+2)-4 , Colour.black ) ;
+	WriteString_16(AUTOSWX,FIRSTLINE+SPACE1*(1+1), 
+	Auto_SW_Item[SaveSIM.AutoSetPara[1+Button_Page->page*5].swtich],  1);
+	
+	Black_Select=(Button_Page->index==6)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOVOLX,FIRSTLINE-2+SPACE1*(1+1),AUTOVOLX+80 ,
+	FIRSTLINE+SPACE1*(1+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[1+Button_Page->page*5].Vol,3,5,0);
+	WriteString_16(AUTOVOLX,FIRSTLINE+SPACE1*(1+1), DispBuf,  1);
+	WriteString_16(AUTOVOLX+70, FIRSTLINE+SPACE1*2, "V",  1);
+	
+	Black_Select=(Button_Page->index==7)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	
+	LCD_DrawRect(AUTOCURX,FIRSTLINE-2+SPACE1*(1+1),AUTOCURX+80 ,
+	FIRSTLINE+SPACE1*(1+2)-4 , Colour.black ) ;
+	Hex_Format(AutoRes[1+Button_Page->page*5].Current,3,5,0);
+	WriteString_16(AUTOCURX,FIRSTLINE+SPACE1*(1+1), DispBuf,  1);
+	WriteString_16(AUTOCURX+70, FIRSTLINE+SPACE1*2, "A",  1);
+	Colour.black=LCD_COLOR_TEST_BACK;
+	WriteString_16(AUTOCURX-10, FIRSTLINE+SPACE1*2,
+	Auto_CurSign_Item[AutoRes[1+Button_Page->page*5].Sign],  1);
+	
+	
+	Black_Select=(Button_Page->index==8)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOTIMEX,FIRSTLINE-2+SPACE1*(1+1),AUTOTIMEX+60,
+	FIRSTLINE+SPACE1*(1+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[1+Button_Page->page*5].TestTime,1,3,0);
+	WriteString_16(AUTOTIMEX,FIRSTLINE+SPACE1*(1+1), DispBuf,  1);
+	WriteString_16(AUTOTIMEX+50, FIRSTLINE+SPACE1*2, "s",  1);
+		
+	
+	Black_Select=(Button_Page->index==9)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	if(SaveSIM.AutoSetPara[2+Button_Page->page*5].swtich == 0)
+	{
+		Colour.Fword = LCD_COLOR_GREY;
+	}else{
+		Colour.Fword = LCD_COLOR_YELLOW;
+	}
+	LCD_DrawRect( AUTOSWX,FIRSTLINE-2+SPACE1*(2+1),AUTOSWX+30 ,
+	FIRSTLINE+SPACE1*(2+2)-4 , Colour.black ) ;
+	WriteString_16(AUTOSWX,FIRSTLINE+SPACE1*(2+1), 
+	Auto_SW_Item[SaveSIM.AutoSetPara[2+Button_Page->page*5].swtich],  1);
+	
+	Black_Select=(Button_Page->index==10)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOVOLX,FIRSTLINE-2+SPACE1*(2+1),AUTOVOLX+80 ,
+	FIRSTLINE+SPACE1*(2+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[2+Button_Page->page*5].Vol,3,5,0);
+	WriteString_16(AUTOVOLX,FIRSTLINE+SPACE1*(2+1), DispBuf,  1);
+	WriteString_16(AUTOVOLX+70, FIRSTLINE+SPACE1*3, "V",  1);
+	
+	Black_Select=(Button_Page->index==11)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	
+	LCD_DrawRect(AUTOCURX,FIRSTLINE-2+SPACE1*(2+1),AUTOCURX+80 ,
+	FIRSTLINE+SPACE1*(2+2)-4 , Colour.black ) ;
+	Hex_Format(AutoRes[2+Button_Page->page*5].Current,3,5,0);
+	WriteString_16(AUTOCURX,FIRSTLINE+SPACE1*(2+1), DispBuf,  1);
+	WriteString_16(AUTOCURX+70, FIRSTLINE+SPACE1*3, "A",  1);
+	Colour.black=LCD_COLOR_TEST_BACK;
+	WriteString_16(AUTOCURX-10, FIRSTLINE+SPACE1*3,
+	Auto_CurSign_Item[AutoRes[2+Button_Page->page*5].Sign],  1);
+	
+	Black_Select=(Button_Page->index==12)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOTIMEX,FIRSTLINE-2+SPACE1*(2+1),AUTOTIMEX+60,
+	FIRSTLINE+SPACE1*(2+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[2+Button_Page->page*5].TestTime,1,3,0);
+	WriteString_16(AUTOTIMEX,FIRSTLINE+SPACE1*(2+1), DispBuf,  1);
+	WriteString_16(AUTOTIMEX+50, FIRSTLINE+SPACE1*3, "s",  1);	
+	
+	Black_Select=(Button_Page->index==13)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	if(SaveSIM.AutoSetPara[3+Button_Page->page*5].swtich == 0)
+	{
+		Colour.Fword = LCD_COLOR_GREY;
+	}else{
+		Colour.Fword = LCD_COLOR_YELLOW;
+	}
+	LCD_DrawRect( AUTOSWX,FIRSTLINE-2+SPACE1*(3+1),AUTOSWX+30 ,
+	FIRSTLINE+SPACE1*(3+2)-4 , Colour.black ) ;
+	WriteString_16(AUTOSWX,FIRSTLINE+SPACE1*(3+1), 
+	Auto_SW_Item[SaveSIM.AutoSetPara[3+Button_Page->page*5].swtich],  1);
+	
+	Black_Select=(Button_Page->index==14)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOVOLX,FIRSTLINE-2+SPACE1*(3+1),AUTOVOLX+80 ,
+	FIRSTLINE+SPACE1*(3+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[3+Button_Page->page*5].Vol,3,5,0);
+	WriteString_16(AUTOVOLX,FIRSTLINE+SPACE1*(3+1), DispBuf,  1);
+	WriteString_16(AUTOVOLX+70, FIRSTLINE+SPACE1*4, "V",  1);
+	
+	Black_Select=(Button_Page->index==15)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	
+	LCD_DrawRect(AUTOCURX,FIRSTLINE-2+SPACE1*(3+1),AUTOCURX+80 ,
+	FIRSTLINE+SPACE1*(3+2)-4 , Colour.black ) ;
+	Hex_Format(AutoRes[3+Button_Page->page*5].Current,3,5,0);
+	WriteString_16(AUTOCURX,FIRSTLINE+SPACE1*(3+1), DispBuf,  1);
+	WriteString_16(AUTOCURX+70, FIRSTLINE+SPACE1*4, "A",  1);
+	Colour.black=LCD_COLOR_TEST_BACK;
+	WriteString_16(AUTOCURX-10, FIRSTLINE+SPACE1*4,
+	Auto_CurSign_Item[AutoRes[3+Button_Page->page*5].Sign],  1);
+	
+	Black_Select=(Button_Page->index==16)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOTIMEX,FIRSTLINE-2+SPACE1*(3+1),AUTOTIMEX+60,
+	FIRSTLINE+SPACE1*(3+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[3+Button_Page->page*5].TestTime,1,3,0);
+	WriteString_16(AUTOTIMEX,FIRSTLINE+SPACE1*(3+1), DispBuf,  1);
+	WriteString_16(AUTOTIMEX+50, FIRSTLINE+SPACE1*4, "s",  1);
+	
+	
+	Black_Select=(Button_Page->index==17)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	if(SaveSIM.AutoSetPara[4+Button_Page->page*5].swtich == 0)
+	{
+		Colour.Fword = LCD_COLOR_GREY;
+	}else{
+		Colour.Fword = LCD_COLOR_YELLOW;
+	}
+	LCD_DrawRect( AUTOSWX,FIRSTLINE-2+SPACE1*(4+1),AUTOSWX+30 ,
+	FIRSTLINE+SPACE1*(4+2)-4 , Colour.black ) ;
+	WriteString_16(AUTOSWX,FIRSTLINE+SPACE1*(4+1), 
+	Auto_SW_Item[SaveSIM.AutoSetPara[4+Button_Page->page*5].swtich],  1);
+	
+	Black_Select=(Button_Page->index==18)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOVOLX,FIRSTLINE-2+SPACE1*(4+1),AUTOVOLX+80 ,
+	FIRSTLINE+SPACE1*(4+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[4+Button_Page->page*5].Vol,3,5,0);
+	WriteString_16(AUTOVOLX,FIRSTLINE+SPACE1*(4+1), DispBuf,  1);
+	WriteString_16(AUTOVOLX+70, FIRSTLINE+SPACE1*5, "V",  1);
+	
+	Black_Select=(Button_Page->index==19)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	
+	LCD_DrawRect(AUTOCURX,FIRSTLINE-2+SPACE1*(4+1),AUTOCURX+80 ,
+	FIRSTLINE+SPACE1*(4+2)-4 , Colour.black ) ;
+	Hex_Format(AutoRes[4+Button_Page->page*5].Current,3,5,0);
+	WriteString_16(AUTOCURX,FIRSTLINE+SPACE1*(4+1), DispBuf,  1);
+	WriteString_16(AUTOCURX+70, FIRSTLINE+SPACE1*5, "A",  1);
+	Colour.black=LCD_COLOR_TEST_BACK;
+	WriteString_16(AUTOCURX-10, FIRSTLINE+SPACE1*5,
+	Auto_CurSign_Item[AutoRes[4+Button_Page->page*5].Sign],  1);
+	
+	Black_Select=(Button_Page->index==20)?1:0;
+	if(Black_Select)
+	{
+		Colour.black=LCD_COLOR_SELECT;
+	}
+	else
+	{
+		Colour.black=LCD_COLOR_TEST_BACK;
+	}
+	LCD_DrawRect(AUTOTIMEX,FIRSTLINE-2+SPACE1*(4+1),AUTOTIMEX+60,
+	FIRSTLINE+SPACE1*(4+2)-4 , Colour.black ) ;
+	Hex_Format(SaveSIM.AutoSetPara[4+Button_Page->page*5].TestTime,1,3,0);
+	WriteString_16(AUTOTIMEX,FIRSTLINE+SPACE1*(4+1), DispBuf,  1);
+	WriteString_16(AUTOTIMEX+50, FIRSTLINE+SPACE1*5, "s",  1);
+	
+	Colour.black=LCD_COLOR_TEST_BACK;
+	for(i=0;i<5;i++)
+	{
+		if(autotestflag == 1)
+		{
+			if(i+Button_Page->page*5 == autostepnum[currentStep])
+			{
+				Colour.Fword=LCD_COLOR_AUTO_HLT;
+			}else{
+				Colour.Fword=LCD_COLOR_WHITE;
+			}
+		}else{
+			Colour.Fword=LCD_COLOR_WHITE;
+		}
+		Hex_Format(i+1+Button_Page->page*5,0,2,1);
+		WriteString_16(AUTOSWX-30,FIRSTLINE+SPACE1*(i+1),DispBuf,1);
+		if(AutoRes[i+Button_Page->page*5].Comp == 0)
+		{
+			Colour.Fword=LCD_COLOR_WHITE;
+		}else if(AutoRes[i+Button_Page->page*5].Comp == 1){
+			Colour.Fword=LCD_COLOR_GREEN;
+		}else{
+			Colour.Fword=LCD_COLOR_SELECT;
+		}
+		WriteString_16(AUTOCOMPX,FIRSTLINE+SPACE1*(i+1), Auto_Comp_Item[AutoRes[i+Button_Page->page*5].Comp],  1);
+	}
+	
+	Disp_Fastbutton();
+	switch(Button_Page->index)
+	{
+		case 0:
+		{
+			Colour.Fword=White;
+			Colour.black=LCD_COLOR_TEST_BUTON;
+//			for(i=0;i<2;i++)
+//			{
+				WriteString_16(83+80*0+20,230, Auto_Set_Button_Item[SaveSIM.lang][1],0);				
+//			}
+			WriteString_16(83+80*3+20,230+11,"翻页",0);
+//			if(SaveSIM.AutoTrigV == 0)
+//			{
+//				WriteString_16(83+80*0+20,230+20, Auto_SW_Item[0],0);
+//			}else{
+//				Hex_Format(SaveSIM.AutoTrigV,3,5,0);
+//				WriteString_16(83+80*0,230+20, DispBuf,0);
+//				WriteString_16(83+80*0+60,230+20, "V",0);
+//			}
+			WriteString_16(83+80*0+20,230+20, Auto_SW_Item[SaveSIM.AutoLoop],0);
+		}break;
+		case 3:
+		case 7:
+		case 11:
+		case 15:
+		case 19:
+			Colour.Fword=White;
+			Colour.black=LCD_COLOR_TEST_BUTON;
+			for(i=0;i<2;i++)
+			{
+				WriteString_16(83+80*i,230, Auto_C_Button_Item[SaveSIM.lang][i],0);				
+			}
+			Hex_Format(SaveSIM.AutoSetPara[Button_Page->index/4+Button_Page->page*5].
+			CurMin,3,5,0);
+			WriteString_16(83+80*0,230+20, DispBuf,0);
+			WriteString_16(83+80*0+60,230+20, 
+			Auto_CurUnit_Item[SaveSIM.AutoSetPara[Button_Page->index/4+Button_Page->page*5].
+			CurMinUnit],0);
+			
+			Hex_Format(SaveSIM.AutoSetPara[Button_Page->index/4+Button_Page->page*5].
+			CurMax,3,5,0);
+			WriteString_16(83+80*1,230+20, DispBuf,0);
+			WriteString_16(83+80*1+60,230+20, 
+			Auto_CurUnit_Item[SaveSIM.AutoSetPara[Button_Page->index/4+Button_Page->page*5].
+			CurMaxUnit],0);
+		break;
+		case 4:
+		case 8:
+		case 12:
+		case 16:
+		case 20:
+			Colour.Fword=White;
+			Colour.black=LCD_COLOR_TEST_BUTON;
+			for(i=0;i<3;i++)
+			{
+				WriteString_16(83+80*i,230, Auto_Time_Button_Item[SaveSIM.lang][i],0);				
+			}
+			Hex_Format(SaveSIM.AutoSetPara[Button_Page->index/5+Button_Page->page*5].
+			StartTime,1,4,0);
+			WriteString_16(83+80*0,230+20, DispBuf,0);
+			WriteString_16(83+80*0+60,230+20, "s",0);
+			
+			Hex_Format(SaveSIM.AutoSetPara[Button_Page->index/5+Button_Page->page*5].
+			TestTime,1,4,0);
+			WriteString_16(83+80*1,230+20, DispBuf,0);
+			WriteString_16(83+80*1+60,230+20, "s",0);
+			
+			Hex_Format(SaveSIM.AutoSetPara[Button_Page->index/5+Button_Page->page*5].
+			ComptTime,1,4,0);
+			WriteString_16(83+80*2,230+20, DispBuf,0);
+			WriteString_16(83+80*2+60,230+20, "s",0);
+		break;
+		default:break;
+	}
+
+}
+
 //显示设置参数的值Setup_Valueall
 void DispSet_value(Button_Page_Typedef* Button_Page)
 {
@@ -4308,14 +4872,14 @@ void Disp_Sys_value(Button_Page_Typedef* Button_Page)
 	if(SaveSIM.JK5506==1)
 	{
 		if(SaveSIM.jkflag==0)
-			WriteString_16(LIST1+95, FIRSTLINE+2, "5506B(2.0)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "5506B(2.1)",  0);//
 		else
-			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506B(2.0)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506B(2.1)",  0);//
 	}else if(SaveSIM.JK5506==0){
 		if(SaveSIM.jkflag==0)
-			WriteString_16(LIST1+95, FIRSTLINE+2, "5506(2.0)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "5506(2.1)",  0);//
 		else
-			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506(2.0)",  0);//
+			WriteString_16(LIST1+95, FIRSTLINE+2, "JK5506(2.1)",  0);//
 	}
 //1.3增加30V6A和40V5A版本；电压增加2段线性校准；电压显示改为跳动误差不超过0.02%时显示设置值
 //1.4修正控制电压21V开始四个高档没有控制的bug
@@ -7039,6 +7603,107 @@ void Disp_Testvalue(uint8_t siwtch)
 	FAN_CTRL();//风扇控制
 
 }
+
+void Disp_AutoTestvalue(uint8_t siwtch)
+{
+	
+	if(siwtch == 0)
+	{
+		Test_Dispvalue.Vmvalue.Num = 0;
+		Test_Dispvalue.Imvalue.Num = 0;
+		Test_Dispvalue.Pvalue.Num = 0;
+		Hex_Format(0, 3 , 5 , 0);//显示电压
+		WriteString_Big2(130-40-30,150+10,DispBuf);
+		
+		LCD_ShowFontCN_40_55(300-30-32,150+10,16,32,(uint8_t*)Out_Assic2+8*(32*16/8));
+		Hex_Format(0, 3 , 5 , 0);//显示电流+
+		WriteString_Big2(300-30,150+10,DispBuf);
+		
+		LCD_ShowFontCN_40_55(300-30-32,160+35,16,32,(uint8_t*)Out_Assic2+7*(32*16/8));
+		Hex_Format(0, 3 , 5 , 0);//显示电流-
+		WriteString_Big2(300-30,160+35,DispBuf);
+		
+		if(SaveSIM.JK5506 == 0)
+		{
+			Prange = 1;
+		}
+		Hex_Format(0, 3 , 6 , 0);//显示功率
+		WriteString_Big2(130-40-16-30,160+35,DispBuf);
+//		LCD_ShowFontCN_40_55(90-40,95+55,40,55,(uint8_t*)Out_Assic+22*(55*40/8));
+	}else if(siwtch == 1)
+	{
+//		Hex_Format(datamonitor, 3 , 5 , 0);//错误数据记录
+//		WriteString_16(250, 2, DispBuf,  1);
+		
+		if(VError(Test_Dispvalue.Vmvalue.Num,SaveSIM.Voltage.Num))
+		{
+			Hex_Format(Test_Dispvalue.Vmvalue.Num, 3 , 5 , 0);//显示测试电压
+		}else{
+			Hex_Format(SaveSIM.Voltage.Num, 3 , 5 , 0);//显示设置电压
+		}
+//		Hex_Format(Test_Dispvalue.Vmvalue.Num, 3 , 5 , 0);//显示电压
+		WriteString_Big2(130-40-30,150+10,DispBuf); 	
+		
+		
+		if(Test_Dispvalue.Imvalue.sign == 0)
+		{
+			Hex_Format(Test_Dispvalue.Imvalue.Num, 3 , 5 , 0);//
+			WriteString_Big2(300-30,160+35,DispBuf);//显示电流-
+			
+			Hex_Format(0, 3 , 5 , 0);//显示电流+
+			WriteString_Big2(300-30,150+10,DispBuf);
+//			LCD_ShowFontCN_40_55(90-40-30,95+55,16,32,(uint8_t*)Out_Assic2+7*(32*16/8));
+		}else if(Test_Dispvalue.Imvalue.sign == 1){
+			Hex_Format(Test_Dispvalue.Imvalue.Num, 3 , 5 , 0);//
+			WriteString_Big2(300-30,150+10,DispBuf);//显示电流+
+			
+			Hex_Format(0, 3 , 5 , 0);//显示电流-
+			WriteString_Big2(300-30,160+35,DispBuf);
+//			LCD_ShowFontCN_40_55(90-40-30,95+55,16,32,(uint8_t*)Out_Assic2+8*(32*16/8));
+		}
+		
+		if(Irange == 1)
+		{
+			PRaw = (float)Test_Dispvalue.Vmvalue.Num/1000.0*((float)Test_Dispvalue.Imvalue.Num/1000.0)*1000;//单位mW
+		}else{
+			PRaw = (float)Test_Dispvalue.Vmvalue.Num/1000.0*((float)Test_Dispvalue.Imvalue.Num/1000.0);//单位mW
+		}
+		
+
+		if(SaveSIM.JK5506 == 0)
+		{
+			Prange = 1;
+			Test_Dispvalue.Pvalue.Num = (uint32_t)(PRaw);
+		}else if(SaveSIM.JK5506 == 1){
+			if(Prange == 1)
+			{
+				if(PRaw < 10)
+				{
+					Prange = 0;
+					Test_Dispvalue.Pvalue.Num = (uint32_t)(PRaw*1000);
+				}else{
+					Test_Dispvalue.Pvalue.Num = (uint32_t)(PRaw);
+				}
+			}else if(Prange == 0){
+				if(PRaw > 100)
+				{
+					Prange = 1;
+					Test_Dispvalue.Pvalue.Num = (uint32_t)(PRaw);
+				}else{
+					Test_Dispvalue.Pvalue.Num = (uint32_t)(PRaw*1000);
+				}
+			}
+		}
+
+		Hex_Format(Test_Dispvalue.Pvalue.Num, 3 , 6 , 0);//显示功率
+		WriteString_Big2(130-40-16-30,160+35,DispBuf);
+		
+		
+	}
+	FAN_CTRL();//风扇控制
+
+}
+
 void Disp_Big_MainUnit(uint8_t unit,uint8_t unit1)		//显示主参数单位
 {
 
@@ -7053,18 +7718,23 @@ void Disp_Big_MainUnit(uint8_t unit,uint8_t unit1)		//显示主参数单位
 	LCD_ShowFontCN_40_55(158+16,150+10,16,32,(uint8_t*)Out_Assic2+6*(32*16/8));//W
 }
 
+void Disp_Big_MainUnitAuto(uint8_t unit,uint8_t unit1)		//显示主参数单位
+{
+
+	LCD_ShowFontCN_40_55(200-30,150+10,16,32,(uint8_t*)Out_Assic2+0*(32*16/8));//V
+	
+	if(Prange == 1)
+	{
+		LCD_ShowFontCN_40_55(158,160+35,16,32,(uint8_t*)Out_Assic2+5*(32*16/8));
+	}else{
+		LCD_ShowFontCN_40_55(158,160+35,16,32,(uint8_t*)Out_Assic2+3*(32*16/8));
+	}
+	LCD_ShowFontCN_40_55(158+16,160+35,16,32,(uint8_t*)Out_Assic2+6*(32*16/8));//W
+}
+
 void Disp_Big_SecondUnit(uint8_t unit,uint8_t unit1)	//显示副参数单位
 {
-//	const uint8_t nuitnum[]={12,15,16,17,22,14,13};
-//	const uint8_t nuit_nuit[]={18,19,20,2,11,23,22};//F,H,Ω，S r °空格
-//	if(Irange == 1)
-//	{
-//		LCD_ShowFontCN_40_55(DISP_UNIT_XPOS-40,DISP_UNIT_YPOS+55,40,55,(uint8_t*)Out_Assic+22*(55*40/8));
-//	}else{
-//		LCD_ShowFontCN_40_55(DISP_UNIT_XPOS-40,DISP_UNIT_YPOS+55,40,55,(uint8_t*)Out_Assic+31*(55*40/8));
-//	}
-//	LCD_ShowFontCN_40_55(DISP_UNIT_XPOS,DISP_UNIT_YPOS+55,40,55,(uint8_t*)Out_Assic+28*(55*40/8));
-	
+
 	if(Irange == 1)
 	{
 		LCD_ShowFontCN_40_55(430-16-16-30,95+10,16,32,(uint8_t*)Out_Assic2+5*(32*16/8));
@@ -7075,10 +7745,22 @@ void Disp_Big_SecondUnit(uint8_t unit,uint8_t unit1)	//显示副参数单位
 	}
 	LCD_ShowFontCN_40_55(430-16-30,95+10,16,32,(uint8_t*)Out_Assic2+2*(32*16/8));
 	LCD_ShowFontCN_40_55(430-16-30,150+10,16,32,(uint8_t*)Out_Assic2+2*(32*16/8));
-//	LCD_ShowFontCN_40_55(DISP_UNIT_XPOS+40,DISP_UNIT_YPOS+55,40,55,(uint8_t*)Out_Assic+nuit_nuit[unit1]*(55*40/8));
 }
 
+void Disp_Big_SecondUnitAuto(uint8_t unit,uint8_t unit1)	//显示副参数单位
+{
 
+	if(Irange == 1)
+	{
+		LCD_ShowFontCN_40_55(430-16-16-30,150+10,16,32,(uint8_t*)Out_Assic2+5*(32*16/8));
+		LCD_ShowFontCN_40_55(430-16-16-30,160+35,16,32,(uint8_t*)Out_Assic2+5*(32*16/8));
+	}else{
+		LCD_ShowFontCN_40_55(430-16-16-30,150+10,16,32,(uint8_t*)Out_Assic2+3*(32*16/8));
+		LCD_ShowFontCN_40_55(430-16-16-30,160+35,16,32,(uint8_t*)Out_Assic2+3*(32*16/8));
+	}
+	LCD_ShowFontCN_40_55(430-16-30,150+10,16,32,(uint8_t*)Out_Assic2+2*(32*16/8));
+	LCD_ShowFontCN_40_55(430-16-30,160+35,16,32,(uint8_t*)Out_Assic2+2*(32*16/8));
+}
 
 
 //void DelayMs(uint32_t nMs)

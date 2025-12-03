@@ -173,6 +173,7 @@
 extern uint8_t Comp_flag;
 extern uint8_t Debug_over;
 extern uint8_t mainswitch;
+extern uint8_t autotestflag;
 extern uint8_t Irange;
 extern uint8_t Prange;
 extern uint8_t overflag;
@@ -487,6 +488,14 @@ typedef struct
 
 typedef struct 
 {
+	uint32_t Current;//电流结果
+	uint8_t Unit;//电流单位
+	uint32_t Comp;//分选结果
+	uint8_t Sign;//电流正负
+}ResAuto_TypeDef;
+extern ResAuto_TypeDef AutoRes[10];
+typedef struct 
+{
 	uint8_t swtich;//步骤开关
 	uint32_t Vol;//设置电压
 	uint32_t CurMax;//设置电流上限
@@ -494,13 +503,15 @@ typedef struct
 	uint32_t StartTime;//启动稳定时间
 	uint32_t TestTime;//测试时间
 	uint32_t ComptTime;//判断稳定时间
+	uint8_t CurMaxUnit;//电流上限单位 0-mA 1-A
+	uint8_t CurMinUnit;//电流下限单位 0-mA 1-A
 }SetAuto_TypeDef;
 
 typedef struct
 {	
 	Sort_TypeDef Voltage;//电压
 	Sort_TypeDef ChargePC;//充电保护电流
-	Sort_TypeDef LoadPC;//放电保护电流
+	Sort_TypeDef LoadPC;//放电保护电流	
 	Sort_TypeDef QuickV[6];//快捷电压值
 	Sort_TypeDef ChargePT;//充电保护时间
 	Sort_TypeDef LoadPT;//放电保护时间
@@ -517,7 +528,9 @@ typedef struct
 	uint8_t Iraly;
 	uint8_t Version;
 	uint8_t Sense;//远端测量开关
-	SetAuto_TypeDef AutoSetPara[5];
+	SetAuto_TypeDef AutoSetPara[10];
+	uint8_t AutoLoop;
+	uint32_t AutoTrigV;
 }SaveSet;
 
 extern SaveSet SaveSIM;
@@ -644,6 +657,7 @@ extern uint8_t softswitch;
 //extern  uint8_t MenuSelect;//菜单选择项
 extern  unsigned long SystemStatus;//系统状态
 extern unsigned long SystemMessage;//系统信息
+extern unsigned long AutoStatus;//自动测试状态
 extern uint8_t DispBuf[12];
 extern uint8_t Rtc_intflag;
 extern unsigned long Count_buff[12];
@@ -652,6 +666,11 @@ extern uint8_t Usb_Open_flag;
 extern uint8_t debug_over;
 extern uint8_t temperature;
 extern uint8_t sendflag;
+extern uint8_t autoresflag;
+extern uint8_t autofinishflag;
+extern u8 autostepnum[10];
+extern u8 currentStep;
+extern uint8_t setautoparaflag;
 //参数
 extern int32_t V_CS,I_CS;
 extern uint8_t Mode, LM_S;
@@ -676,6 +695,22 @@ extern float LVL_DA;
 //extern u32 SystemMessage;//系统信息
 
 //==========================================================
+// --------------------------------------------
+// 自动测试流程：非阻塞状态机结构
+// --------------------------------------------
+enum AutoTestState{
+AUTOTEST_IDLE = 0,
+AUTOTEST_STEP_START,
+AUTOTEST_STEP_TESTING,
+AUTOTEST_STEP_WAIT_STABLE,
+AUTOTEST_STEP_FINISH
+} ;
+
+enum AutoTestComp{
+NONE = 0,
+PASS,
+FAIL
+} ;
 //系统状态
 enum SysStatusEnum
 {	
@@ -753,11 +788,13 @@ void ReadSaveData(void);//读取保存参数
 #define GetSystemStatus() (SystemStatus)
 #define GetSystemMessage() (SystemMessage)
 #define SetSystemMessage(msg) (SystemMessage=msg)
-
+#define SetAutoStatus(status) (AutoStatus=status)
+#define GetAutopStatus() (AutoStatus)
 void Check_Calibrate_Limit(void);//校准值检查
 void Hex_Format(uint32_t dat , uint8_t Dot , uint8_t len , uint8_t dispzero);
 extern uint8_t USART_RX_BUF[200];
 u8 VError(u32 testv,u32 setv);
 extern uint8_t mswatch1st;
 extern u8 Resendcount;
+extern u32 autoTimer;
 #endif

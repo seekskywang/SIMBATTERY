@@ -8,6 +8,17 @@
 #define LIST2		250
 #define SELECT_1END 192
 #define SELECT_2END (410+32)
+
+#define AUTOSWX			40
+#define AUTOVOLX		100
+#define AUTOCURX		220
+#define AUTOTIMEX		330
+#define AUTOCOMPX		420
+#define	AUTOSWY			22
+#define LIST1				0
+#define LISTS2				250
+#define SELECT_1END 192
+#define SELECT_2END (410+32)
 //#define FIRSTLINE	246
 //#define	SPACE1		22
 //#define LIST1		480
@@ -44,7 +55,7 @@ void Disp_Range_Item(void);//µµ∫≈œ‘ æ÷˜≤Àµ•œÓƒøœ‘ æ
 void Disp_Range_Count_Item(void);//µµº∆ ˝œ‘ æΩÁ√Ê
 void Disp_List_Count_Item(void);//¡–±Ìœ‘ æ◊”∫Ø ˝
 void Disp_Test_Set_Item(void);  //≤‚¡ø…Ë÷√ΩÁ√Êœ‘ æ≤Àµ•µƒœÓ
-void Disp_AutoTest_Item(void);
+void Disp_AutoTest_Item(u8 page);
 void Disp_UserCheck_Item(void);	//”√ªß–£’˝
 void Disp_FacrCheck_Item(Button_Page_Typedef* Button_Page);
 void Disp_LimitList_Item(void);//º´œﬁ¡–±Ì…Ë÷√
@@ -66,9 +77,12 @@ void Disp_Debug_value(Button_Page_Typedef* Button_Page); //”√ªß–£’˝÷–µƒ∞¥º¸÷µ…Ë÷
 void Disp_Sys_value(Button_Page_Typedef* Button_Page);//œµÕ≥…Ë÷√÷–µƒ…Ë÷√œÓ
 void Disp_button_Num_time(void);
 void Disp_button_Num_V(void);
+void Disp_button_Num_AutoV(void);
 void Disp_button_Num_A(void);
 void Disp_button_Num_ms(void);
 void Disp_button_Num_Freq(void);
+void Disp_button_Num_AutoUnit(void);
+void Disp_button_Num_AutoTUnit(void);
 Sort_TypeDef Time_Set_Cov(Sort_TypeDef *Time);
 Sort_TypeDef Freq_Set_Cov(Sort_TypeDef *Freq);
 Sort_TypeDef Time_Set_Cot(Sort_TypeDef *Time);
@@ -80,6 +94,7 @@ void Disp_Button_Fun_Set(uint16_t xpos,uint16_t ypos,uint8_t * Disp_Item,Button_
 void Disp_LimitSEt_value(Button_Page_Typedef* Button_Page);//º´œﬁ…Ë÷√∞¥º¸÷µ
 
 void Disp_Correction_Set(Button_Page_Typedef* Button_Page);//–£’˝…Ë÷√
+void DispAutoTest_value(Button_Page_Typedef* Button_Page);
 
 void Disp_Cp_D(void);
 void Disp_Cp_Q(void);
@@ -105,8 +120,11 @@ void Disp_R_X(void);
 void Disp_Rs_Q(void);
 void Disp_Rp_Q(void);
 void Disp_Testvalue(uint8_t siwtch);//œ‘ æ≤‚ ‘ ˝æ›
+void Disp_AutoTestvalue(uint8_t siwtch);
 void Disp_Big_MainUnit(uint8_t unit,uint8_t unit1);
 void Disp_Big_SecondUnit(uint8_t unit,uint8_t unit1);
+void Disp_Big_MainUnitAuto(uint8_t unit,uint8_t unit1);
+void Disp_Big_SecondUnitAuto(uint8_t unit,uint8_t unit1);
 void Send_Freq(Send_Ord_Typedef *ord);
 void Send_Main_Ord(void);
 //≤‚ ‘ ±µµ∫≈œ‘ æΩÁ√Êµƒœ‘ æ
@@ -155,4 +173,5 @@ void Send_Uart3(uint8_t *buff);
 void Disp_Usbflag(uint8_t flag);
 void Disp_switch(void);
 void Disp_Range_Num(uint8_t num);
+void softdelay(u32 time);
 #endif
